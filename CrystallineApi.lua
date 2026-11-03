@@ -1241,6 +1241,7 @@ function library:AddWindow(title, options)
 
 						switch.Parent = new_tab
 						switch:FindFirstChild("Title").Text = switch_text
+						switch:FindFirstChild("Title").TextColor3 = Theme.Primary
 
 						switch:FindFirstChild("Title").ZIndex = switch:FindFirstChild("Title").ZIndex + (windows * 10)
 						switch.ZIndex = switch.ZIndex + (windows * 10)
