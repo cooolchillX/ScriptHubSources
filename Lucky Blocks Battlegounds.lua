@@ -1,8 +1,8 @@
 local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
-game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "LUCKY BLOCKS Battlegrounds", Duration = 4,})
+game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "Lucky Blocks Battlegrounds", Duration = 4,})
 
-local Window = library:AddWindow("Crystalline [LUCKY BLOCKS Battlegrounds]", ui_options)
+local Window = library:AddWindow("Crystalline [Lucky Blocks Battlegrounds]", ui_options)
 
 local Main = Window:AddTab("Main")
 
