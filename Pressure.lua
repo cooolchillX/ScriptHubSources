@@ -2827,7 +2827,7 @@ Notif:AddSwitch("Notification Sound", function(state)
         if not game.SoundService:FindFirstChild("CustomNotifSound") then
             local sound = Instance.new("Sound")
             sound.Name = "CustomNotifSound"
-            sound.SoundId = notifid
+            sound.SoundId = features.notifid
             sound.Volume = 1
             sound.Parent = game.SoundService
         end
@@ -2841,7 +2841,7 @@ end)
 
 Notif:AddLabel("")
 
-Notif:AddSwitch("Node Monster Notifications", function()
+Notif:AddSwitch("Node Monster Notifications", function(state)
     if state then
         features.anglerconnect = game.workspace.ChildAdded:Connect(function(v)
             if v:IsA("Part") then
@@ -2860,7 +2860,7 @@ Notif:AddSwitch("Node Monster Notifications", function()
     end
 end)
 
-Notif:AddSwitch("Entity Notifications", function()
+Notif:AddSwitch("Entity Notifications", function(state)
     if state then
         features.entityconnect = game.workspace.DescendantAdded:Connect(function(v)
             if v:IsA("Model") or (v:IsA("MeshPart") and v.Name == "TreeBody") then
@@ -2921,7 +2921,7 @@ Notif:AddSwitch("Entity Notifications", function()
     end
 end)
 
-Notif:AddSwitch("Notify Node Monster In Chat", function()
+Notif:AddSwitch("Notify Node Monster In Chat", function(state)
     if state then
         features.anglernotifconnect = game.workspace.ChildAdded:Connect(function(v)
             if v:IsA("Part") then
@@ -2935,7 +2935,7 @@ Notif:AddSwitch("Notify Node Monster In Chat", function()
     end
 end)
 
-Notif:AddSwitch("Notify Entity In Chat", function()
+Notif:AddSwitch("Notify Entity In Chat", function(state)
     if state then
         features.entitynotifconnect = game.workspace.DescendantAdded:Connect(function(v)
             if v:IsA("Model") or (v:IsA("MeshPart") and v.Name == "TreeBody") then
