@@ -1,5 +1,4 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 local features = {
     -- fly
@@ -414,14 +413,17 @@ end
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "Pressure", Duration = 4,})
 
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Useful For Evading Anglers")
+local Window = library:AddWindow("Crystalline [Pressure]", ui_options)
 
-MainSection:NewSlider("Set Speed", "Changed How Fast TP Walk Is", 10, 1, function(s) -- 10 (MaxValue) | 1 (MinValue)
+local Main = Window:AddTab("Main")
+
+Main:AddLabel("TP Walk")
+
+Main:AddSlider("Set Speed", function(s)
     speed = s
-end)
+end, {min = 1, max = 10})
 
-MainSection:NewToggle("TP Walk", "Increase Movement Speed", function(state)
+Main:AddSwitch("TP Walk", function(state)
     if state then
         startTPWalk()
     else
@@ -429,7 +431,7 @@ MainSection:NewToggle("TP Walk", "Increase Movement Speed", function(state)
     end
 end)
 
-MainSection:NewToggle("TP Walk With Better Swimming", "Increase Movement Speed", function(state)
+Main:AddSwitch("TP Walk With Better Swimming", function(state)
     if state then
         startTPWalk2()
     else
@@ -437,7 +439,9 @@ MainSection:NewToggle("TP Walk With Better Swimming", "Increase Movement Speed",
     end
 end)
 
-MainSection:NewToggle("Fly", "Fly In The Air", function(state)
+Main:AddLabel("")
+
+Main:AddSwitch("Fly", function(state)
     if state then
         startTPWalk3()
         local RunService = game:GetService("RunService")
@@ -454,7 +458,7 @@ MainSection:NewToggle("Fly", "Fly In The Air", function(state)
     end
 end)
 
-MainSection:NewToggle("Infinite Jump", "Increase Velocity Every Jump", function(state)
+Main:AddSwitch("Infinite Jump", function(state)
     if state then
         features.inputconnect = game.UserInputService.InputBegan:Connect(function(input, gameProcessed)
             if gameProcessed then
@@ -469,7 +473,7 @@ MainSection:NewToggle("Infinite Jump", "Increase Velocity Every Jump", function(
     end
 end)
 
-MainSection:NewToggle("Noclip", "Clip Through Walls", function(state)
+Main:AddSwitch("Noclip", function(state)
     if state then
         features.noclip = true
         for _, v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
@@ -497,7 +501,7 @@ MainSection:NewToggle("Noclip", "Clip Through Walls", function(state)
     end
 end)
 
-MainSection:NewToggle("Instant Interaction", "No Need To Hold", function(state)
+Main:AddSwitch("Instant Interaction", function(state)
     if state then
         features.insta = true
         for _, v in pairs(game.workspace:GetDescendants()) do
@@ -536,7 +540,7 @@ MainSection:NewToggle("Instant Interaction", "No Need To Hold", function(state)
     end
 end)
 
-MainSection:NewToggle("Local Damage Immunity", "Prevent Local Damage From Happening", function(state)
+Main:AddSwitch("Local Damage Immunity", function(state)
     if state then
         localdmgimmune = true
         if not dmghookonce then
@@ -564,10 +568,24 @@ MainSection:NewToggle("Local Damage Immunity", "Prevent Local Damage From Happen
     end
 end)
 
-local ESP = Window:NewTab("ESP")
-local ESPSection = ESP:NewSection("See Things Behind Walls")
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
 
-ESPSection:NewToggle("Asset ESP", "See All Assets", function(state)
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
+end)
+
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
+end)
+
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
+
+local ESP = Window:AddTab("ESP")
+
+ESP:AddSwitch("Asset ESP", function(state)
     if state then
         features.assets = true
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
@@ -621,7 +639,7 @@ ESPSection:NewToggle("Asset ESP", "See All Assets", function(state)
     end
 end)
 
-ESPSection:NewToggle("Door ESP", "See All Doors", function(state)
+ESP:AddSwitch("Door ESP", function(state)
     if state then
         features.doors = true
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
@@ -817,7 +835,7 @@ ESPSection:NewToggle("Door ESP", "See All Doors", function(state)
     end
 end)
 
-ESPSection:NewToggle("Player ESP", "ESP The Players", function(state)
+ESP:AddSwitch("Player ESP", function(state)
     if state then
         for _, v in pairs(game.Players:GetPlayers()) do
             table.insert(features.playerstable, v)
@@ -870,7 +888,7 @@ ESPSection:NewToggle("Player ESP", "ESP The Players", function(state)
     end
 end)
 
-ESPSection:NewToggle("Keycard ESP", "See All Keycards", function(state)
+ESP:AddSwitch("Keycard ESP", function(state)
     if state then
         features.keycards = true
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
@@ -982,7 +1000,7 @@ ESPSection:NewToggle("Keycard ESP", "See All Keycards", function(state)
     end
 end)
 
-ESPSection:NewToggle("Battery ESP", "See All Batteries", function(state)
+ESP:AddSwitch("Battery ESP", function(state)
     if state then
         features.batteries = true
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
@@ -1044,7 +1062,7 @@ ESPSection:NewToggle("Battery ESP", "See All Batteries", function(state)
     end
 end)
 
-ESPSection:NewToggle("Item ESP", "See All Items", function(state)
+ESP:AddSwitch("Item ESP", function(state)
     if state then
         features.items = true
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
@@ -1176,7 +1194,7 @@ ESPSection:NewToggle("Item ESP", "See All Items", function(state)
     end
 end)
 
-ESPSection:NewToggle("Locker ESP", "See All Lockers", function(state)
+ESP:AddSwitch("Locker ESP", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and v.Name == "Locker" then
@@ -1228,7 +1246,7 @@ ESPSection:NewToggle("Locker ESP", "See All Lockers", function(state)
     end
 end)
 
-ESPSection:NewToggle("NeoStyk ESP", "See All NeoStyks", function(state)
+ESP:AddSwitch("NeoStyk ESP", function(state)
     if state then
         features.neostyks = true
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
@@ -1290,7 +1308,7 @@ ESPSection:NewToggle("NeoStyk ESP", "See All NeoStyks", function(state)
     end
 end)
 
-ESPSection:NewToggle("Fake Door ESP", "See All Fake Doors", function(state)
+ESP:AddSwitch("Fake Door ESP", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v.Name == "TricksterRoom" and v:IsA("Model") then
@@ -1352,7 +1370,7 @@ ESPSection:NewToggle("Fake Door ESP", "See All Fake Doors", function(state)
     end
 end)
 
-ESPSection:NewToggle("Tripwire ESP", "See All Tripwires", function(state)
+ESP:AddSwitch("Tripwire ESP", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and v.Name == "Tripwire" then
@@ -1418,7 +1436,7 @@ ESPSection:NewToggle("Tripwire ESP", "See All Tripwires", function(state)
     end
 end)
 
-ESPSection:NewToggle("Landmine ESP", "See All Landmines", function(state)
+ESP:AddSwitch("Landmine ESP", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and v.Name == "Landmine" then
@@ -1484,7 +1502,7 @@ ESPSection:NewToggle("Landmine ESP", "See All Landmines", function(state)
     end
 end)
 
-ESPSection:NewToggle("Node Monster ESP", "See All Node Monsters", function(state)
+ESP:AddSwitch("Node Monster ESP", function(state)
     if state then
         for _, v in pairs(game.workspace:GetChildren()) do
             if v and v:IsA("Part") then
@@ -1557,7 +1575,7 @@ ESPSection:NewToggle("Node Monster ESP", "See All Node Monsters", function(state
     end
 end)
 
-ESPSection:NewToggle("Entity ESP", "See All Entities", function(state)
+ESP:AddSwitch("Entity ESP", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and (v:IsA("Model") or (v:IsA("MeshPart") and v.Name == "TreeBody")) then
@@ -1868,7 +1886,7 @@ ESPSection:NewToggle("Entity ESP", "See All Entities", function(state)
     end
 end)
 
-ESPSection:NewToggle("Generator ESP", "See All Generators", function(state)
+ESP:AddSwitch("Generator ESP", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and (v.Name == "PresetGenerator" or v.Name == "Generator") then
@@ -1934,7 +1952,7 @@ ESPSection:NewToggle("Generator ESP", "See All Generators", function(state)
     end
 end)
 
-ESPSection:NewToggle("Water Puddle ESP", "See All Water Puddles", function(state)
+ESP:AddSwitch("Water Puddle ESP", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and v.Name == "WaterPuddle" then
@@ -1996,7 +2014,7 @@ ESPSection:NewToggle("Water Puddle ESP", "See All Water Puddles", function(state
     end
 end)
 
-ESPSection:NewToggle("BigTopper Odd Card ESP", "See The Odd Card Out", function(state)
+ESP:AddSwitch("BigTopper Odd Card ESP", function(state)
     if state then
         for _, v in pairs(game.workspace:GetChildren()) do
             if v and v:IsA("Model") and v.Name == "Ring" then
@@ -2052,10 +2070,11 @@ ESPSection:NewToggle("BigTopper Odd Card ESP", "See The Odd Card Out", function(
     end
 end)
 
-local Aura = Window:NewTab("Aura")
-local AuraSection = Aura:NewSection("Grab Things Close To You")
+local Aura = Window:AddTab("Aura")
 
-AuraSection:NewToggle("Grab All Assets Near You", "Grabs All Close Assets", function(state)
+Aura:AddLabel("Automatic Method")
+
+Aura:AddSwitch("Grab All Assets Near You", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and (string.find(string.lower(v.Name), "currency") or string.find(string.lower(v.Name), "blueprint")) then
@@ -2099,7 +2118,7 @@ AuraSection:NewToggle("Grab All Assets Near You", "Grabs All Close Assets", func
     end
 end)
 
-AuraSection:NewToggle("Grab All Keycards Near You", "Grabs All Close Keycards", function(state)
+Aura:AddSwitch("Grab All Keycards Near You", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and (v.Name == "NormalKeyCard" or v.Name == "InnerKeyCard" or v.Name == "RidgeKeyCard" or v.Name == "PasswordPaper") then
@@ -2143,7 +2162,7 @@ AuraSection:NewToggle("Grab All Keycards Near You", "Grabs All Close Keycards", 
     end
 end)
 
-AuraSection:NewToggle("Grab All Items Near You", "Grabs All Close Items", function(state)
+Aura:AddSwitch("Grab All Items Near You", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") then
@@ -2191,7 +2210,7 @@ AuraSection:NewToggle("Grab All Items Near You", "Grabs All Close Items", functi
     end
 end)
 
-AuraSection:NewToggle("Grab All NeoStyks Near You", "Grabs All Close NeoStyks", function(state)
+Aura:AddSwitch("Grab All NeoStyks Near You", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and string.find(string.lower(v.Name), "neostyk") then
@@ -2235,7 +2254,7 @@ AuraSection:NewToggle("Grab All NeoStyks Near You", "Grabs All Close NeoStyks", 
     end
 end)
 
-AuraSection:NewToggle("Grab All Batteries Near You", "Grabs All Close Batteries", function(state)
+Aura:AddSwitch("Grab All Batteries Near You", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and string.find(string.lower(v.Name), "battery") then
@@ -2279,7 +2298,7 @@ AuraSection:NewToggle("Grab All Batteries Near You", "Grabs All Close Batteries"
     end
 end)
 
-AuraSection:NewToggle("Disarm Nearby Tripwires", "Disarms Them When Close", function(state)
+Aura:AddSwitch("Disarm Nearby Tripwires", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and v.Name == "Tripwire" then
@@ -2323,7 +2342,7 @@ AuraSection:NewToggle("Disarm Nearby Tripwires", "Disarms Them When Close", func
     end
 end)
 
-AuraSection:NewToggle("Disarm Nearby Landmines", "Diarms Them When Close", function(state)
+Aura:AddSwitch("Disarm Nearby Landmines", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Part") and v.Name == "LandmineSpawn" then
@@ -2367,7 +2386,10 @@ AuraSection:NewToggle("Disarm Nearby Landmines", "Diarms Them When Close", funct
     end
 end)
 
-AuraSection:NewToggle("Grab Assets Through Walls", "Simpler Grab All Assets", function(state)
+Aura:AddLabel("")
+Aura:AddLabel("Manual Method")
+
+Aura:AddSwitch("Grab Assets Through Walls", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and (string.find(string.lower(v.Name), "currency") or string.find(string.lower(v.Name), "blueprint")) then
@@ -2417,7 +2439,7 @@ AuraSection:NewToggle("Grab Assets Through Walls", "Simpler Grab All Assets", fu
     end
 end)
 
-AuraSection:NewToggle("Grab Keycards Through Walls", "Simpler Grab All Keycards", function(state)
+Aura:AddSwitch("Grab Keycards Through Walls", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and (v.Name == "NormalKeyCard" or v.Name == "InnerKeyCard" or v.Name == "RidgeKeyCard" or v.Name == "PasswordPaper") then
@@ -2467,7 +2489,7 @@ AuraSection:NewToggle("Grab Keycards Through Walls", "Simpler Grab All Keycards"
     end
 end)
 
-AuraSection:NewToggle("Grab Items Through Walls", "Simpler Grab All Items", function(state)
+Aura:AddSwitch("Grab Items Through Walls", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") then
@@ -2521,7 +2543,7 @@ AuraSection:NewToggle("Grab Items Through Walls", "Simpler Grab All Items", func
     end
 end)
 
-AuraSection:NewToggle("Grab Neostyks Through Walls", "Simpler Grab All Neostyks", function(state)
+Aura:AddSwitch("Grab Neostyks Through Walls", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and (string.find(string.lower(v.Name), "neostyk")) then
@@ -2571,7 +2593,7 @@ AuraSection:NewToggle("Grab Neostyks Through Walls", "Simpler Grab All Neostyks"
     end
 end)
 
-AuraSection:NewToggle("Grab Batteries Through Walls", "Simpler Grab All Batteries", function(state)
+Aura:AddSwitch("Grab Batteries Through Walls", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and (string.find(string.lower(v.Name), "battery")) then
@@ -2621,7 +2643,7 @@ AuraSection:NewToggle("Grab Batteries Through Walls", "Simpler Grab All Batterie
     end
 end)
 
-AuraSection:NewToggle("Disable All Drawer And Item Locker Prompts", "Helps You Not Click The Wrong Prompt", function(state)
+Aura:AddSwitch("Disable All Drawer And Item Locker Prompts", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and (v.Name == "HighLight" or v.Name == "Door") then
@@ -2669,14 +2691,13 @@ AuraSection:NewToggle("Disable All Drawer And Item Locker Prompts", "Helps You N
     end
 end)
 
-local Visual = Window:NewTab("Visual")
-local VisualSection = Visual:NewSection("Change How You See Stuff")
+local Visual = Window:AddTab("Visual")
 
-VisualSection:NewSlider("Fov Changer", "Change Your Field Of View", 120, 90, function(s) -- 120 (MaxValue) | 90 (MinValue)
+Visual:AddSlider("Fov Changer", function(s)
     workspace.Camera.FieldOfView = s
-end)
+end, {min = 90, max = 120})
 
-VisualSection:NewToggle("Freeze Current Fov", "Keeps Your Fov The Same", function(state)
+Visual:AddSwitch("Freeze Current Fov", function(state)
     if state then
         features.freezefov = true
         local fov = game.workspace.Camera.FieldOfView
@@ -2694,7 +2715,7 @@ VisualSection:NewToggle("Freeze Current Fov", "Keeps Your Fov The Same", functio
     end
 end)
 
-VisualSection:NewToggle("FullBright", "Brighten The Game", function(state)
+Visual:AddSwitch("FullBright", function(state)
     if state then
         local lighting = game:GetService("Lighting")
         lighting.ClockTime = 14
@@ -2712,7 +2733,7 @@ VisualSection:NewToggle("FullBright", "Brighten The Game", function(state)
     end
 end)
 
-VisualSection:NewButton("Remove Fog From Modifiers", "Removes The Restless Dreams Modifier Fog", function()
+Visual:AddButton("Remove Fog From Modifiers", function()
     local lighting = game:GetService("Lighting")
     local atmosphere = lighting:FindFirstChildOfClass("Atmosphere")
     lighting.FogStart = 0
@@ -2723,7 +2744,7 @@ VisualSection:NewButton("Remove Fog From Modifiers", "Removes The Restless Dream
     end
 end)
 
-VisualSection:NewToggle("See Through View Model", "Makes Ur Body See Through", function(state)
+Visual:AddSwitch("See Through View Model", function(state)
     if state then
         for _, v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
             if v and (v:IsA("Part") or v:IsA("MeshPart")) then
@@ -2740,7 +2761,7 @@ VisualSection:NewToggle("See Through View Model", "Makes Ur Body See Through", f
     end
 end)
 
-VisualSection:NewToggle("See Through Held Item", "Makes Ur Held Item See Through", function(state)
+Visual:AddSwitch("See Through Held Item", function(state)
     if state then
         features.seethrough = true
         while task.wait(0.1) do
@@ -2772,10 +2793,9 @@ VisualSection:NewToggle("See Through Held Item", "Makes Ur Held Item See Through
     end
 end)
 
-local Notif = Window:NewTab("Notification")
-local NotifSection = Notif:NewSection("Notify For Specific Things")
+local Notif = Window:AddTab("Notification")
 
-NotifSection:NewDropdown("Choose A Sound", "Choose The Notification Sound You Want", {"Windows 10", "Default Ding", "Steam", "Default Low", "XBOX", "GTA5", "Discord"}, function(currentOption)
+local sounddropdown = Notif:AddDropdown("Choose A Sound", function(currentOption)
     if currentOption == "Windows 10" then
         features.notifid = "rbxassetid://2389339814"
     elseif currentOption == "Default Ding" then
@@ -2797,8 +2817,11 @@ NotifSection:NewDropdown("Choose A Sound", "Choose The Notification Sound You Wa
     end
 end)
 
+for _, v in pairs({"Windows 10", "Default Ding", "Steam", "Default Low", "XBOX", "GTA5", "Discord"}) do
+    sounddropdown:Add(v)
+end
 
-NotifSection:NewToggle("Notification Sound", "Sounds For Node Monster And Entity", function(state)
+Notif:AddSwitch("Notification Sound", function(state)
     if state then
         features.notif = true
         if not game.SoundService:FindFirstChild("CustomNotifSound") then
@@ -2816,7 +2839,9 @@ NotifSection:NewToggle("Notification Sound", "Sounds For Node Monster And Entity
     end
 end)
 
-NotifSection:NewToggle("Node Monster Notifications", "Notify When A Node Monster Spawns", function(state)
+Notif:AddLabel("")
+
+Notif:AddSwitch("Node Monster Notifications", function()
     if state then
         features.anglerconnect = game.workspace.ChildAdded:Connect(function(v)
             if v:IsA("Part") then
@@ -2835,7 +2860,7 @@ NotifSection:NewToggle("Node Monster Notifications", "Notify When A Node Monster
     end
 end)
 
-NotifSection:NewToggle("Entity Notifications", "Notify When A Entity Spawns", function(state)
+Notif:AddSwitch("Entity Notifications", function()
     if state then
         features.entityconnect = game.workspace.DescendantAdded:Connect(function(v)
             if v:IsA("Model") or (v:IsA("MeshPart") and v.Name == "TreeBody") then
@@ -2896,7 +2921,7 @@ NotifSection:NewToggle("Entity Notifications", "Notify When A Entity Spawns", fu
     end
 end)
 
-NotifSection:NewToggle("Notify Node Monster In Chat", "Says It In Chat", function(state)
+Notif:AddSwitch("Notify Node Monster In Chat", function()
     if state then
         features.anglernotifconnect = game.workspace.ChildAdded:Connect(function(v)
             if v:IsA("Part") then
@@ -2910,7 +2935,7 @@ NotifSection:NewToggle("Notify Node Monster In Chat", "Says It In Chat", functio
     end
 end)
 
-NotifSection:NewToggle("Notify Entity In Chat", "Say It In Chat", function(state)
+Notif:AddSwitch("Notify Entity In Chat", function()
     if state then
         features.entitynotifconnect = game.workspace.DescendantAdded:Connect(function(v)
             if v:IsA("Model") or (v:IsA("MeshPart") and v.Name == "TreeBody") then
@@ -2936,10 +2961,9 @@ NotifSection:NewToggle("Notify Entity In Chat", "Say It In Chat", function(state
     end
 end)
 
-local Anti = Window:NewTab("Anti")
-local AntiSection = Anti:NewSection("Prevent Things")
+local Anti = Window:AddTab("Anti")
 
-AntiSection:NewToggle("Allow Risky Avoiding", "Allows Teleporting For Pandemonium And Pipsqueak", function(state)
+Anti:AddSwitch("Allow Risky Avoiding", function(state)
     if state then
         features.risky = true
     else
@@ -2947,11 +2971,11 @@ AntiSection:NewToggle("Allow Risky Avoiding", "Allows Teleporting For Pandemoniu
     end
 end)
 
-AntiSection:NewSlider("Teleport Distance", "How Close Before It Telports", 500, 100, function(s) -- 500 (MaxValue) | 100 (MinValue)
+Anti:AddSlider("Teleport Distance", function(s)
     features.tpdistance = s
-end)
+end, {min = 100, max = 500})
 
-AntiSection:NewToggle("Avoid Node Monsters", "Avoids Active Node Monsters", function(state)
+Anti:AddSwitch("Avoid Node Monsters", function(state)
     if state then
         local gui = Instance.new("ScreenGui")
         gui.Name = "Avoider"
@@ -3044,7 +3068,9 @@ AntiSection:NewToggle("Avoid Node Monsters", "Avoids Active Node Monsters", func
     end
 end)
 
-AntiSection:NewToggle("Counter Entities Using Raycast", "Eyefest, Turret, Searchlight, Pip, Pande, Skinless, Eden", function(state)
+Anti:AddLabel("")
+
+Anti:AddSwitch("Counter Entities Using Raycast", function(state)
     if state then
         local Players = game:GetService("Players")
         local player = Players.LocalPlayer
@@ -3083,7 +3109,7 @@ AntiSection:NewToggle("Counter Entities Using Raycast", "Eyefest, Turret, Search
     end
 end)
 
-AntiSection:NewToggle("Remove Imaginary Friends", "Remove Those Annoying People", function(state)
+Anti:AddSwitch("Remove Imaginary Friends", function(state)
     if state then
         for _, v in pairs(game.workspace:GetChildren()) do
             if v and v:IsA("Part") and v.Name == "FriendPart" then
@@ -3124,7 +3150,7 @@ AntiSection:NewToggle("Remove Imaginary Friends", "Remove Those Annoying People"
     end
 end)
 
-AntiSection:NewToggle("Anti Eyefestation", "Stops Eyefestation From Making You Look", function(state)
+Anti:AddSwitch("Anti Eyefestation", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and v.Name == "Eyefestation" then
@@ -3165,7 +3191,7 @@ AntiSection:NewToggle("Anti Eyefestation", "Stops Eyefestation From Making You L
     end
 end)
 
-AntiSection:NewToggle("Anti Pandemonium", "Removes Pandemonium", function(state)
+Anti:AddSwitch("Anti Pandemonium", function(state)
     if state then
         for _, v in pairs(game.workspace:GetChildren()) do
             if v and v.Name == "Pandemonium" or v.Name == "RidgePandemonium" or v.Name == "Anglemonium" or v.Name == "Frogermonium" or v.Name == "Blitzemonium" or v.Name == "Pandesmoker" or v.Name == "Pinkimonium" then
@@ -3206,7 +3232,7 @@ AntiSection:NewToggle("Anti Pandemonium", "Removes Pandemonium", function(state)
     end
 end)
 
-AntiSection:NewToggle("Anti Pipsqueak", "Removes Pipsqueak", function(state)
+Anti:AddSwitch("Anti Pipsqueak", function(state)
     if state then
         for _, v in pairs(game.workspace:GetChildren()) do
             if v and v.Name == "Pipsqueak" then
@@ -3247,7 +3273,7 @@ AntiSection:NewToggle("Anti Pipsqueak", "Removes Pipsqueak", function(state)
     end
 end)
 
-AntiSection:NewToggle("Anti Harbinger", "Removes Harbinger", function(state)
+Anti:AddSwitch("Anti Harbinger", function(state)
     if state then
         for _, v in pairs(game.workspace:GetChildren()) do
             if v and v.Name == "Harbinger" then
@@ -3288,7 +3314,7 @@ AntiSection:NewToggle("Anti Harbinger", "Removes Harbinger", function(state)
     end
 end)
 
-AntiSection:NewToggle("Anti Witching Hour", "Removes Witching Hour", function(state)
+Anti:AddSwitch("Anti Witching Hour", function(state)
     if state then
         local Module = require(game.Players.LocalPlayer.PlayerGui.Main.Client.MainClient.WitchingHour)
         for _, v in pairs(game.workspace:GetChildren()) do
@@ -3332,7 +3358,7 @@ AntiSection:NewToggle("Anti Witching Hour", "Removes Witching Hour", function(st
     end
 end)
 
-AntiSection:NewToggle("Anti Coagulate", "Removes Coagulate", function(state)
+Anti:AddSwitch("Anti Coagulate", function(state)
     if state then
         local Module = require(game.Players.LocalPlayer.PlayerGui.Main.Client.MainClient.LocalCoagulate)
         local idleAnimation = game.Players.LocalPlayer.PlayerGui.Main.Client.MainClient.LocalCoagulate.Idle
@@ -3387,7 +3413,7 @@ AntiSection:NewToggle("Anti Coagulate", "Removes Coagulate", function(state)
     end
 end)
 
-AntiSection:NewToggle("Anti Skinless", "Removes Skinless", function(state)
+Anti:AddSwitch("Anti Skinless", function(state)
     if state then
         for _, v in pairs(game.workspace:GetChildren()) do
             if v and v.Name == "SkinlessCorpse" then
@@ -3428,7 +3454,7 @@ AntiSection:NewToggle("Anti Skinless", "Removes Skinless", function(state)
     end
 end)
 
-AntiSection:NewToggle("Anti Eden Trees", "Kills Eden Trees", function(state)
+Anti:AddSwitch("Anti Eden Trees", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") then
@@ -3473,7 +3499,7 @@ AntiSection:NewToggle("Anti Eden Trees", "Kills Eden Trees", function(state)
     end
 end)
 
-AntiSection:NewToggle("Anti Bobber Fish", "Removes The Bobber Fish", function(state)
+Anti:AddSwitch("Anti Bobber Fish", function(state)
     if state then
         local Module = require(game.Players.LocalPlayer.PlayerGui.Main.Client.MainClient.LocalFish)
         for _, v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
@@ -3516,7 +3542,7 @@ AntiSection:NewToggle("Anti Bobber Fish", "Removes The Bobber Fish", function(st
     end
 end)
 
-AntiSection:NewToggle("Anti GOM", "Make Him Think Ur In A Locker", function(state)
+Anti:AddSwitch("Anti GOM", function(state)
     if state then
         local Module = require(game.Players.LocalPlayer.PlayerGui.Main.Client.MainClient)
         features.gom = true
@@ -3534,7 +3560,7 @@ AntiSection:NewToggle("Anti GOM", "Make Him Think Ur In A Locker", function(stat
     end
 end)
 
-AntiSection:NewToggle("Anti Searchlights", "Labotomize Seachlights", function(state)
+Anti:AddSwitch("Anti Searchlights", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and v.Name == "Searchlights" then
@@ -3575,7 +3601,7 @@ AntiSection:NewToggle("Anti Searchlights", "Labotomize Seachlights", function(st
     end
 end)
 
-AntiSection:NewToggle("Anti Popups", "Remove Painters Popups", function(state)
+Anti:AddSwitch("Anti Popups", function(state)
     if state then
         for _, v in pairs(game.Players.LocalPlayer.PlayerGui.Main:GetChildren()) do
             if v and v:IsA("Frame") and v.Name == "Popups" then
@@ -3614,7 +3640,7 @@ AntiSection:NewToggle("Anti Popups", "Remove Painters Popups", function(state)
     end
 end)
 
-AntiSection:NewToggle("No Slipping On Water Puddles", "Prevents You From Slipping On Water Puddles", function(state)
+Anti:AddSwitch("No Slipping On Water Puddles", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and v.Name == "WaterPuddle" then
@@ -3662,7 +3688,7 @@ AntiSection:NewToggle("No Slipping On Water Puddles", "Prevents You From Slippin
     end
 end)
 
-AntiSection:NewToggle("No Locker Claustrophobia", "Prevents You From Getting Kicked Out", function(state)
+Anti:AddSwitch("No Locker Claustrophobia", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and v.Name == "Locker" then
@@ -3708,10 +3734,9 @@ AntiSection:NewToggle("No Locker Claustrophobia", "Prevents You From Getting Kic
     end
 end)
 
-local Fun = Window:NewTab("Fun")
-local FunSection = Fun:NewSection("Fun Stuff To Entertain")
+local Fun = Window:AddTab("Fun")
 
-FunSection:NewToggle("Trigger All Landmines", "Cause Landmines To Detonate", function(state)
+Fun:AddSwitch("Trigger All Landmines", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Part") and v.Name == "LandmineSpawn" then
@@ -3753,7 +3778,7 @@ FunSection:NewToggle("Trigger All Landmines", "Cause Landmines To Detonate", fun
     end
 end)
 
-FunSection:NewToggle("Walk On Landmines", "Prevents You From Triggering Landmines", function(state)
+Fun:AddSwitch("Walk On Landmines", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Part") and v.Name == "LandmineSpawn" then
@@ -3797,7 +3822,7 @@ FunSection:NewToggle("Walk On Landmines", "Prevents You From Triggering Landmine
     end
 end)
 
-FunSection:NewToggle("Remove Abomination Fans", "Deletes All During Chase", function(state)
+Fun:AddSwitch("Remove Abomination Fans", function(state)
     if state then
         features.fans = true
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
@@ -3836,7 +3861,7 @@ FunSection:NewToggle("Remove Abomination Fans", "Deletes All During Chase", func
     end
 end)
 
-FunSection:NewToggle("Room Counter", "Tells You What Room Ur On", function(state)
+Fun:AddSwitch("Room Counter", function(state)
     if state then
         local gui = Instance.new("ScreenGui")
         gui.Name = "Counter"
@@ -3862,7 +3887,7 @@ FunSection:NewToggle("Room Counter", "Tells You What Room Ur On", function(state
     end
 end)
 
-FunSection:NewButton("Bruteforce Door", "Can Cause Ping Spikes, Must Be Touching Door", function()
+Fun:AddButton("Bruteforce Door", function()
     for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
         if v:IsA("RemoteFunction") and v.Parent.Name == "Main" then
             table.insert(features.keypadtable, v)
@@ -3884,7 +3909,7 @@ FunSection:NewButton("Bruteforce Door", "Can Cause Ping Spikes, Must Be Touching
     features.keypadtable = {}
 end)
 
-FunSection:NewToggle("Kitty Clock Doesn't Break", "Kitty Clock Wont Break When Winding", function(state)
+Fun:AddSwitch("Kitty Clock Doesn't Break", function(state)
     if state then
         local Module = require(game.ReplicatedStorage.ToolsModule.KittyClock)
         Module.CRANK_BREAK_OVER = 9999999
@@ -3894,10 +3919,9 @@ FunSection:NewToggle("Kitty Clock Doesn't Break", "Kitty Clock Wont Break When W
     end
 end)
 
-local Automation = Window:NewTab("Automation")
-local AutomationSection = Automation:NewSection("Finish Specific Tasks Quickly")
+local Auto = Window:AddTab("Auto")
 
-AutomationSection:NewToggle("Generator Auto Complete", "Completes The Generator", function(state)
+Auto:AddSwitch("Generator Auto Complete", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and v:IsA("Model") and (v.Name == "PresetGenerator" or v.Name == "Generator") then
@@ -3942,7 +3966,7 @@ AutomationSection:NewToggle("Generator Auto Complete", "Completes The Generator"
     end
 end)
 
-AutomationSection:NewToggle("Auto Wind Kitty Clock", "Must Hold Out Kitty Clock", function(state)
+Auto:AddSwitch("Auto Wind Kitty Clock", function(state)
     if state then
         features.autokittyclock = true
         while task.wait(0.1) do
@@ -3957,7 +3981,7 @@ AutomationSection:NewToggle("Auto Wind Kitty Clock", "Must Hold Out Kitty Clock"
     end
 end)
 
-AutomationSection:NewButton("Deactivate Turrets", "Goes To The Box And Deactivates Turrets", function()
+Auto:AddButton("Deactivate Turrets", function()
     local cando = false
     local something = false
     local object = nil
@@ -3996,7 +4020,7 @@ AutomationSection:NewButton("Deactivate Turrets", "Goes To The Box And Deactivat
     end
 end)
 
-AutomationSection:NewButton("Complete Seachlights Ending After Cannons", "Completes The Lever Part Of Seachlights", function()
+Auto:AddButton("Complete Seachlights Ending After Cannons", function()
     local lever2 = nil
     local lever3 = nil
     local lever4 = nil
@@ -4052,10 +4076,9 @@ AutomationSection:NewButton("Complete Seachlights Ending After Cannons", "Comple
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = game.workspace.GameplayFolder.Rooms.SearchlightsEnding.Interactables.LargeRoundDoor:GetPivot()
 end)
 
-local Heart = Window:NewTab("Operation Heartburn")
-local HeartSection = Heart:NewSection("Options For This Gamemode")
+local Heart = Window:AddTab("Operation Heartburn")
 
-HeartSection:NewToggle("Ammo ESP", "See All Ammo", function(state)
+Heart:AddSwitch("Ammo ESP", function(state)
     if state then
         features.ammo = true
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
@@ -4125,7 +4148,7 @@ HeartSection:NewToggle("Ammo ESP", "See All Ammo", function(state)
     end
 end)
 
-HeartSection:NewToggle("Grab All Ammo Near You", "Grabs All Close Ammo", function(state)
+Heart:AddSwitch("Grab All Ammo Near You", function(state)
     if state then
         for _, v in pairs(game.workspace.GameplayFolder.Rooms:GetDescendants()) do
             if v and (string.find(string.lower(v.Name), "shell") or string.find(string.lower(v.Name), "smallammobox")) then
@@ -4180,7 +4203,7 @@ HeartSection:NewToggle("Grab All Ammo Near You", "Grabs All Close Ammo", functio
     end
 end)
 
-HeartSection:NewToggle("Zombie ESP", "See All Zombies", function(state)
+Heart:AddSwitch("Zombie ESP", function(state)
     if state then
         features.zombie = true
         for _, v in pairs(game.workspace.ReplicatedAI:GetDescendants()) do
@@ -4234,23 +4257,3 @@ HeartSection:NewToggle("Zombie ESP", "See All Zombies", function(state)
         end
     end
 end)
-
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
-end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
