@@ -1,71 +1,52 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "Brook Haven", Duration = 4,})
 
---MAIN
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Casual Stuff")
+local Window = library:AddWindow("Crystalline [Brook Haven]", ui_options)
 
-MainSection:NewSlider("WalkSpeed", "Speed Up", 200, 16, function(s) -- 200 (MaxValue) | 16 (MinValue)
+local Main = Window:AddTab("Main")
+
+Main:AddSlider("WalkSpeed", function(s)
     game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
-end)
+end, {min = 16, max = 200})
 
-MainSection:NewSlider("JumpPower", "Jump High", 200, 50, function(s) -- 200 (MaxValue) | 50 (MinValue)
+Main:AddSlider("JumpPower", function(s)
     game.Players.LocalPlayer.Character.Humanoid.JumpPower = s
+end, {min = 50, max = 200})
+
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
+
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
 end)
 
-MainSection:NewButton("Infinite Yield", "Load It", function()
-    loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
 end)
 
---TROLL
-local Troll = Window:NewTab("Troll")
-local TrollSection = Troll:NewSection("Trolling Stuff")
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
 
-TrollSection:NewButton("Kill Player Your Holding", "Kill The Player", function()
+local Troll = Window:AddTab("Troll")
+
+Troll:AddButton("Kill Player Your Holding", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-4.80150032, -308.765106, 86.7627106, 0.501104712, 0.133183151, -0.85507679, -1.59719937e-09, 0.988086402, 0.153900161, 0.865386665, -0.0771200955, 0.495134741)
 end)
 
-TrollSection:NewButton("Fake IP Logger", "Fake Logger", function()
-    game.ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer("Cracking IP Address..." ,"All")
- 
-wait(3)
-game.ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer("Getting [Testing] IP..." ,"All")
- 
-wait(2)
-game.ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer("Loading... Please Wait!" ,"All")
- 
- 
-wait(1)
-game.ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer("Data Has Been Successfully Stolen" ,"All")
- 
-wait(2)
-game.ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer("Successfully Got The IP..." ,"All")
- 
-wait(1)
-game.ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer("IP: Successfully Logged" ,"All")
- 
-wait(2)
-game.ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer("Leaked IP: Copied Country, (Saved Notes) Pinned: Street" ,"All")
+Troll:AddButton("Fake IP Logger", function()
+    game.TextChatService.TextChannels.RBXGeneral:SendAsync("Cracking IP Address...")
+    wait(3)
+    game.TextChatService.TextChannels.RBXGeneral:SendAsync("Getting [Testing] IP...")
+    wait(2)
+    game.TextChatService.TextChannels.RBXGeneral:SendAsync("Loading... Please Wait!")
+    wait(1)
+    game.TextChatService.TextChannels.RBXGeneral:SendAsync("Data Has Been Successfully Stolen")
+    wait(2)
+    game.TextChatService.TextChannels.RBXGeneral:SendAsync("Successfully Got The IP...")
+    wait(1)
+    game.TextChatService.TextChannels.RBXGeneral:SendAsync("IP: Successfully Logged")
+    wait(2)
+    game.TextChatService.TextChannels.RBXGeneral:SendAsync("Leaked IP: Copied Country, (Saved Notes) Pinned: Street")
 end)
-
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
-end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
