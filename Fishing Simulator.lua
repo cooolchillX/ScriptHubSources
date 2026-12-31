@@ -1,5 +1,4 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 local seacreaturetable = {}
 local seacreature = false
@@ -23,28 +22,44 @@ end
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "Fishing Simulator", Duration = 4,})
 
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Usual Stuff")
+local Window = library:AddWindow("Crystalline [Fishing Simulator]", ui_options)
 
-MainSection:NewSlider("WalkSpeed", "Move Faster", 200, 16, function(s) -- 200 (MaxValue) | 16 (MinValue)
+local Main = Window:AddTab("Main")
+
+Main:AddSlider("WalkSpeed", function(s)
     game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
-end)
+end, {min = 16, max = 200})
 
-MainSection:NewSlider("JumpPower", "Jump High", 200, 50, function(s) -- 200 (MaxValue) | 50 (MinValue)
+Main:AddSlider("JumpPower", function(s)
     game.Players.LocalPlayer.Character.Humanoid.JumpPower = s
+end, {min = 50, max = 200})
+
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
+
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
 end)
 
-MainSection:NewButton("Infinite Yield", "Load It", function()
-    loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
 end)
 
-local MainSection = Main:NewSection("Experimental Features")
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
 
-MainSection:NewDropdown("Desired Fish", "Choose The Fish", fishnamestable, function(currentOption)
+local Experimental = Window:AddTab("Experimental")
+
+local fishdropdown = Experimental:AddDropdown("Fish Name", function(currentOption)
     fish = currentOption
 end)
 
-MainSection:NewDropdown("Desired Size", "Wanted Size", {"Baby", "Small", "Normal", "Large", "Huge"}, function(currentOption)
+for _, v in pairs(fishnamestable) do
+    fishdropdown:Add(v)
+end
+
+local fishsizes = Experimental:AddDropdown("Fish Size", function(currentOption)
     if currentOption == "Baby" then
         size = 1
     elseif currentOption == "Small" then
@@ -58,7 +73,11 @@ MainSection:NewDropdown("Desired Size", "Wanted Size", {"Baby", "Small", "Normal
     end
 end)
 
-MainSection:NewDropdown("Desired Mutation", "Wanted Mutation", {"Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"}, function(currentOption)
+for _, v in pairs({"Baby", "Small", "Normal", "Large", "Huge"}) do
+    fishsizes:Add(v)
+end
+
+local fishmutations = Experimental:AddDropdown("Fish Mutation", function(currentOption)
     if currentOption == "Common" then
         mutation = "commonglow"
     elseif currentOption == "Uncommon" then
@@ -74,8 +93,11 @@ MainSection:NewDropdown("Desired Mutation", "Wanted Mutation", {"Common", "Uncom
     end
 end)
 
+for _, v in pairs({"Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"}) do
+    fishmutations:Add(v)
+end
 
-MainSection:NewToggle("Auto Catch After 2sec", "Faster Catch For Catch Wanted Fish", function(state)
+Experimental:AddSwitch("Auto Catch After 2sec", function(state)
     if state then
         autocatch = true
     else
@@ -83,7 +105,7 @@ MainSection:NewToggle("Auto Catch After 2sec", "Faster Catch For Catch Wanted Fi
     end
 end)
 
-MainSection:NewButton("Catch Desired Fish", "Helps A Lot With Hard Quests", function()
+Experimental:AddButton("Catch Desired Fish", function()
     local hooked
     local count = 0
     for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
@@ -102,7 +124,7 @@ MainSection:NewButton("Catch Desired Fish", "Helps A Lot With Hard Quests", func
             game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, true, game, 0)
             game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, false, game, 0)
             stopped = true
-            game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked", Text = "Atempt Number: " .. tostring(count), Duration = 4,})
+            game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked", Text = "Attempt Number: " .. tostring(count), Duration = 4,})
             if autocatch then
                 task.wait(2)
                 catchevent:FireServer()
@@ -118,7 +140,7 @@ MainSection:NewButton("Catch Desired Fish", "Helps A Lot With Hard Quests", func
     end
 end)
 
-MainSection:NewButton("Catch Desired Fish With Specific Size", "Helps A Lot With Hard Quests", function()
+Experimental:AddButton("Catch Desired Fish With Specific Size", function()
     local hooked
     local count = 0
     for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
@@ -138,7 +160,7 @@ MainSection:NewButton("Catch Desired Fish With Specific Size", "Helps A Lot With
                 game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, true, game, 0)
                 game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, false, game, 0)
                 stopped = true
-                game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked " .. tostring(hooked.Value:GetAttribute("size")), Text = "Atempt Number: " .. tostring(count), Duration = 4,})
+                game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked " .. tostring(hooked.Value:GetAttribute("size")), Text = "Attempt Number: " .. tostring(count), Duration = 4,})
                 if autocatch then
                     task.wait(2)
                     catchevent:FireServer()
@@ -155,7 +177,7 @@ MainSection:NewButton("Catch Desired Fish With Specific Size", "Helps A Lot With
     end
 end)
 
-MainSection:NewButton("Catch Desired Fish With Specific Mutation", "Helps A Lot With Hard Quests", function()
+Experimental:AddButton("Catch Desired Fish With Specific Mutation", function()
     local hooked
     local count = 0
     for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
@@ -175,7 +197,7 @@ MainSection:NewButton("Catch Desired Fish With Specific Mutation", "Helps A Lot 
                 game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, true, game, 0)
                 game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, false, game, 0)
                 stopped = true
-                game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked " .. tostring(hooked.Value:GetAttribute("mutation")), Text = "Atempt Number: " .. tostring(count), Duration = 4,})
+                game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked " .. tostring(hooked.Value:GetAttribute("mutation")), Text = "Attempt Number: " .. tostring(count), Duration = 4,})
                 if autocatch then
                     task.wait(2)
                     catchevent:FireServer()
@@ -192,7 +214,7 @@ MainSection:NewButton("Catch Desired Fish With Specific Mutation", "Helps A Lot 
     end
 end)
 
-MainSection:NewButton("Catch Any Fish With Specific Size", "Helps A Lot With Hard Quests", function()
+Experimental:AddButton("Catch Any Fish With Specific Size", function()
     local hooked
     local count = 0
     for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
@@ -212,7 +234,7 @@ MainSection:NewButton("Catch Any Fish With Specific Size", "Helps A Lot With Har
                 game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, true, game, 0)
                 game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, false, game, 0)
                 stopped = true
-                game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked " .. tostring(hooked.Value:GetAttribute("size")), Text = "Atempt Number: " .. tostring(count), Duration = 4,})
+                game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked " .. tostring(hooked.Value:GetAttribute("size")), Text = "Attempt Number: " .. tostring(count), Duration = 4,})
                 if autocatch then
                     task.wait(2)
                     catchevent:FireServer()
@@ -229,7 +251,7 @@ MainSection:NewButton("Catch Any Fish With Specific Size", "Helps A Lot With Har
     end
 end)
 
-MainSection:NewButton("Catch Any Fish With Specific Mutation", "Helps A Lot With Hard Quests", function()
+Experimental:AddButton("Catch Any Fish With Specific Mutation", function()
     local hooked
     local count = 0
     for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
@@ -249,7 +271,7 @@ MainSection:NewButton("Catch Any Fish With Specific Mutation", "Helps A Lot With
                 game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, true, game, 0)
                 game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, false, game, 0)
                 stopped = true
-                game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked " .. tostring(hooked.Value:GetAttribute("mutation")), Text = "Atempt Number: " .. tostring(count), Duration = 4,})
+                game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked " .. tostring(hooked.Value:GetAttribute("mutation")), Text = "Attempt Number: " .. tostring(count), Duration = 4,})
                 if autocatch then
                     task.wait(2)
                     catchevent:FireServer()
@@ -266,7 +288,7 @@ MainSection:NewButton("Catch Any Fish With Specific Mutation", "Helps A Lot With
     end
 end)
 
-MainSection:NewButton("Catch Any Fish With A Mutation", "Helps A Lot With Hard Quests", function()
+Experimental:AddButton("Catch Any Fish With A Mutation", function()
     local hooked
     local count = 0
     for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
@@ -286,7 +308,7 @@ MainSection:NewButton("Catch Any Fish With A Mutation", "Helps A Lot With Hard Q
                 game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, true, game, 0)
                 game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, false, game, 0)
                 stopped = true
-                game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked " .. tostring(hooked.Value:GetAttribute("mutation")), Text = "Atempt Number: " .. tostring(count), Duration = 4,})
+                game.StarterGui:SetCore("SendNotification", {Title = currentFish .. " Hooked " .. tostring(hooked.Value:GetAttribute("mutation")), Text = "Attempt Number: " .. tostring(count), Duration = 4,})
                 if autocatch then
                     task.wait(2)
                     catchevent:FireServer()
@@ -303,22 +325,13 @@ MainSection:NewButton("Catch Any Fish With A Mutation", "Helps A Lot With Hard Q
     end
 end)
 
-local Fish = Window:NewTab("Fish Stuff")
-local FishSection = Fish:NewSection("Mainly Gotta Do With Fish")
+local Fish = Window:AddTab("Fish Stuff")
 
-FishSection:NewButton("Instant Bite", "Fish Will Bite The Rod", function()
-    game:GetService("ReplicatedStorage").Shared.DataStreams.FishBiting:InvokeServer()
-end)
-
-FishSection:NewButton("Catch Fish", "Catches The Fish", function()
-    game:GetService("ReplicatedStorage").Shared.DataStreams.FishCaught:FireServer()
-end)
-
-FishSection:NewButton("Sell All Fish", "Sell All Your Fish", function()
+Fish:AddButton("Sell All Fish", function()
     game:GetService("ReplicatedStorage").Shared.DataStreams.processGameItemSold:InvokeServer("SellEverything")
 end)
 
-FishSection:NewToggle("Walk On Water (Jesus)", "Walk On The Water", function(state)
+Fish:AddSwitch("Walk On Water (Jesus)", function(state)
     if state then
         for _, v in pairs(game.Workspace:GetChildren()) do
             if v.Name == "FlatPlane1" or v.Name == "FlatPlane2" or v.Name == "FlatPlane3" or v.Name == "FlatPlane4" then
@@ -334,7 +347,7 @@ FishSection:NewToggle("Walk On Water (Jesus)", "Walk On The Water", function(sta
     end
 end)
 
-FishSection:NewToggle("Fish Status", "Shows Stats Of Hooked Fish", function(state)
+Fish:AddSwitch("Fish Status", function(state)
     if state then
         status = true
         local sizename = ""
@@ -405,80 +418,71 @@ FishSection:NewToggle("Fish Status", "Shows Stats Of Hooked Fish", function(stat
     end
 end)
 
-local Keybind = Window:NewTab("KeyBind")
-local KeybindSection = Keybind:NewSection("For Easier Usage")
+local Keybinds = Window:AddTab("Keybinds")
 
-KeybindSection:NewKeybind("Instant Bite", "Bite Instantly", Enum.KeyCode.Z, function()
-    game:GetService("ReplicatedStorage").Shared.DataStreams.FishBiting:InvokeServer()
-end)
+Keybinds:AddKeybind("Sell All Fish", function()
+    game:GetService("ReplicatedStorage").Shared.DataStreams.processGameItemSold:InvokeServer("SellEverything")
+end, {standard = Enum.KeyCode.C})
 
-KeybindSection:NewKeybind("Catch Fish", "Catch It", Enum.KeyCode.X, function()
-    game:GetService("ReplicatedStorage").Shared.DataStreams.FishCaught:FireServer()
-end)
+local Teleport = Window:AddTab("Teleport")
 
-KeybindSection:NewKeybind("Sell All Fish", "Sell Items In Inventory", Enum.KeyCode.C, function()
-	game:GetService("ReplicatedStorage").Shared.DataStreams.processGameItemSold:InvokeServer("SellEverything")
-end)
+Teleport:AddLabel("Port Jackson")
 
-local TP = Window:NewTab("Teleport")
-local TPSection = TP:NewSection("Island Teleports")
-
-TPSection:NewButton("Port Jackson", "TP There", function()
+Teleport:AddButton("Port Jackson", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(1.92533493, 54.7303085, -125.37075, 0.00349852955, -6.52402292e-08, 0.999993861, -1.13667307e-08, 1, 6.52803962e-08, -0.999993861, -1.15950467e-08, 0.00349852955)
 end)
 
-TPSection:NewButton("Monster's Borough", "TP There", function()
+Teleport:AddButton("Monster's Borough", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-3208.61475, 41.6322098, 2732.29199, 0.0118128713, -1.34102898e-08, -0.999930203, 9.39091738e-09, 1, -1.33002844e-08, 0.999930203, -9.23314758e-09, 0.0118128713)
 end)
 
-TPSection:NewButton("Eruption Island", "TP There", function()
+Teleport:AddButton("Eruption Island", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(2917.44849, 46.6815796, 1487.82544, -0.478020757, 5.67471758e-08, 0.878348529, 4.9678178e-08, 1, -3.75704836e-08, -0.878348529, 2.56752823e-08, -0.478020757)
 end)
 
-TPSection:NewButton("Shadow Isles", "TP There", function()
+Teleport:AddButton("Shadow Isles", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(2238.30688, 160.352386, -2382.46436, -0.419304878, 8.87802898e-09, 0.907845497, 2.58804018e-08, 1, 2.1741029e-09, -0.907845497, 2.44070169e-08, -0.419304878)
 end)
 
-TPSection:NewButton("Ancient Shores", "TP There", function()
+Teleport:AddButton("Ancient Shores", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-2460.42261, 44.1133499, -1779.42993, -0.405590564, 4.25247748e-09, -0.914054871, -5.46513981e-08, 1, 2.89026083e-08, 0.914054871, 6.16769995e-08, -0.405590564)
 end)
 
-TPSection:NewButton("Pharaoh's Dunes", "TP There", function()
+Teleport:AddButton("Pharaoh's Dunes", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-4216.44189, 49.6530342, 361.791901, -0.0456423573, 0.000128529966, -0.998957932, -0.000632887997, 0.99999994, 0.000157590955, 0.998957753, 0.00063942105, -0.0456422642)
 end)
 
-local TPSection = TP:NewSection("Timeless Tides")
+Teleport:AddLabel("Timeless Tides")
 
-TPSection:NewButton("Smuggler's Bay", "TP There", function()
+Teleport:AddButton("Smuggler's Bay", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-233.537033, 49.8551636, -47.3619614, 0.0340561084, 5.96809926e-08, -0.999419928, -6.92355897e-08, 1, 5.73563703e-08, 0.999419928, 6.72420981e-08, 0.0340561084)
 end)
 
-TPSection:NewButton("Nidhogg's Reach", "TP There", function()
+Teleport:AddButton("Nidhogg's Reach", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(2290.01367, 49.4241562, -84.4888077, -0.806656003, 2.40556055e-08, 0.59102124, -1.07170761e-08, 1, -5.53289752e-08, -0.59102124, -5.09654683e-08, -0.806656003)
 end)
 
-TPSection:NewButton("Cyber City", "TP There", function()
+Teleport:AddButton("Cyber City", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(71.4431305, 43.619957, -2599.10864, -0.999874413, 5.42895862e-09, -0.0158462431, 4.29483649e-09, 1, 7.1604461e-08, 0.0158462431, 7.15274169e-08, -0.999874413)
 end)
 
-TPSection:NewButton("Sakura Cove", "TP There", function()
+Teleport:AddButton("Sakura Cove", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(266.763214, 50.0802841, 3026.25269, 0.999255359, -2.53539483e-08, 0.0385845117, 2.21274998e-08, 1, 8.40473646e-08, -0.0385845117, -8.3130999e-08, 0.999255359)
 end)
 
-local TPSection = TP:NewSection("Game Teleports")
+Teleport:AddLabel("Ocean Teleports")
 
-TPSection:NewButton("Port Jackson", "TP There", function()
+Teleport:AddButton("Port Jackson", function()
     game.ReplicatedStorage.Shared.DataStreams.TeleportRequestEvent:FireServer({islandName = "PortJackson", oceanNum = 1})
 end)
 
-TPSection:NewButton("Timeless Tides", "TP There", function()
+Teleport:AddButton("Timeless Tides", function()
     game.ReplicatedStorage.Shared.DataStreams.TeleportRequestEvent:FireServer({islandName = "SmugglersBay", oceanNum = 2})
 end)
 
-local Grind = Window:NewTab("Grinding")
-local GrindSection = Grind:NewSection("Grinding For Gems")
+local Grinding = Window:AddTab("Grinding")
 
-GrindSection:NewButton("TP To Shipwreck", "Grinding", function()
+Grinding:AddButton("TP To Shipwreck", function()
     for _, v in pairs(game.workspace:GetChildren()) do
         if v.Name == "ShipModel1" or v.Name == "ShipModel2" or v.Name == "ShipModel3" or v.Name == "ShipModel4" or v.Name == "ShipModel5"  or v.Name == "ShipModel6" then
             game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.HitBox.CFrame
@@ -486,13 +490,13 @@ GrindSection:NewButton("TP To Shipwreck", "Grinding", function()
     end
 end)
 
-GrindSection:NewButton("TP To Treasure Chests", "Grinding", function()
+Grinding:AddButton("TP To Treasure Chests", function()
     for _, v in pairs(game.workspace.RandomChests:GetChildren()) do
         game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.HumanoidRootPart.CFrame
     end
 end)
 
-GrindSection:NewButton("TP To Container", "Grinding", function()
+Grinding:AddButton("TP To Container", function()
     for _, v in pairs(game.workspace:GetChildren()) do
         if v.Name == "AbandonedContainers1" or v.Name == "AbandonedContainers2" or v.Name == "AbandonedContainers3" then
             game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.Anchor.Part.CFrame
@@ -500,7 +504,7 @@ GrindSection:NewButton("TP To Container", "Grinding", function()
     end
 end)
 
-GrindSection:NewButton("TP To Shark Loot", "Grinding", function()
+Grinding:AddButton("TP To Shark Loot", function()
     local old = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame
     for _, v in pairs(game.Workspace.DroppedItems:GetChildren()) do
         if v:FindFirstChild("Ring") then
@@ -511,10 +515,9 @@ GrindSection:NewButton("TP To Shark Loot", "Grinding", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = old
 end)
 
-local ESP = Window:NewTab("ESP")
-local ESPSection = ESP:NewSection("ESP For Things")
+local ESP = Window:AddTab("ESP")
 
-ESPSection:NewToggle("Sea Creature ESP", "See Their Name", function(state)
+ESP:AddSwitch("Sea Creature ESP", function(state)
     if state then
         seacreature = true
         for _, v in pairs(game.workspace:GetChildren()) do
@@ -592,10 +595,9 @@ ESPSection:NewToggle("Sea Creature ESP", "See Their Name", function(state)
     end
 end)
 
-local Damage = Window:NewTab("Damage")
-local DamageSection = Damage:NewSection("Throw Spear Or Axe Before Each Use")
+local Damage = Window:AddTab("Damage")
 
-DamageSection:NewToggle("Change Color Of ESP Within Range", "Makes It Sort Of Visual When To Click", function(state)
+Damage:AddSwitch("Change Color Of ESP Within Range", function(state)
     if state then
         hitesprange = true
     else
@@ -603,12 +605,12 @@ DamageSection:NewToggle("Change Color Of ESP Within Range", "Makes It Sort Of Vi
     end
 end)
 
-DamageSection:NewSlider("Distance", "Distance To Check Before Inflicting Damage", 500, 100, function(s) -- 500 (MaxValue) | 0 (MinValue)
+Damage:AddSlider("Distance", function(s)
     hitdistance = s
-end)
+end, {min = 100, max = 500})
 
-DamageSection:NewKeybind("Hit Nearest Sea Creature", "Inflict Damage To Closest Creature", Enum.KeyCode.V, function()
-	local closest = math.huge
+Damage:AddKeybind("Hit Nearest Sea Creature", function()
+    local closest = math.huge
     local closestobj = nil
     local tool = nil
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -626,10 +628,10 @@ DamageSection:NewKeybind("Hit Nearest Sea Creature", "Inflict Damage To Closest 
         end
     end
     game.ReplicatedStorage.Shared.DataStreams.MonsterHit:FireServer(closestobj, tool.Name, true)
-end)
+end, {standard = Enum.KeyCode.V})
 
-DamageSection:NewKeybind("Hit All Nearby Sea Creature", "Inflict Damage To Nearby Creature", Enum.KeyCode.B, function()
-	local close = {}
+Damage:AddKeybind("Hit All Nearby Sea Creature", function()
+    local close = {}
     local tool = nil
     for _, v in pairs(game.workspace:GetChildren()) do
         if v.Name == "GreatWhiteShark" or v.Name == "BigGreatWhiteShark" or v.Name == "NeonGreatWhiteShark" or v.Name == "KillerWhale" or v.Name == "NeonKillerWhale" or v.Name == "HammerheadShark" or v.Name == "VoidHammerheadShark" or v.Name == "ArmoredShark" or v.Name == "NeonArmoredShark" or v.Name == "CorruptedArmoredShark" or v.Name == "Piranha" or v.Name == "NeonPiranha" or v.Name == "ElephantSeal" or v.Name == "NeonElephantSeal" or v.Name == "CorruptedElephantSeal" or v.Name == "GinormousTrout" or v.Name == "UmbralSkimmer" or v.Name == "SweetTooth" or v.Name == "MobyWood" then
@@ -647,22 +649,21 @@ DamageSection:NewKeybind("Hit All Nearby Sea Creature", "Inflict Damage To Nearb
     for _, v in pairs(close) do
         game.ReplicatedStorage.Shared.DataStreams.MonsterHit:FireServer(v, tool.Name, true)
     end
-end)
+end, {standard = Enum.KeyCode.B})
 
-local Visual = Window:NewTab("Visuals")
-local VisualSection = Visual:NewSection("Change How Stuff Is Seen")
+local Visuals = Window:AddTab("Visuals")
 
-VisualSection:NewButton("Remove Clouds", "Deletes All Clouds", function()
+Visuals:AddButton("Remove Clouds", function()
     game.workspace.Terrain.Clouds:Destroy()
 end)
 
-VisualSection:NewButton("Remove Underwater And Other Visuals", "Removes All Other Visuals", function()
+Visuals:AddButton("Remove Underwater And Other Visuals", function()
     for _, v in pairs(game.Lighting:GetChildren()) do
         v:Destroy()
     end
 end)
 
-VisualSection:NewToggle("FullBright", "Brighten The Game", function(state)
+Visuals:AddSwitch("FullBright", function(state)
     if state then
         local lighting = game:GetService("Lighting")
         lighting.GlobalShadows = false
@@ -678,34 +679,14 @@ VisualSection:NewToggle("FullBright", "Brighten The Game", function(state)
     end
 end)
 
-VisualSection:NewButton("Delete Water (Loops So Only Click Once)", "Remove All Terrain Water", function()
+Visuals:AddButton("Delete Water (Loops So Only Click Once)", function()
     for _, v in pairs(game.Workspace:GetChildren()) do
         if v.Name == "FlatPlane1" or v.Name == "FlatPlane2" or v.Name == "FlatPlane3" or v.Name == "FlatPlane4" then
             v.Transparency = 0.5
             v.Material = "Air"
         end
     end
-    while wait(0.2) do
+    while task.wait(0.2) do
         workspace.Terrain:Clear()
     end
 end)
-
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
-end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
