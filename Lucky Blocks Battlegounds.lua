@@ -1,111 +1,105 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "LUCKY BLOCKS Battlegrounds", Duration = 4,})
 
---MAIN
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Common Player Things")
+local Window = library:AddWindow("Crystalline [LUCKY BLOCKS Battlegrounds]", ui_options)
 
-MainSection:NewSlider("WalkSpeed", "Move Fast", 200, 16, function(s) -- 200 (MaxValue) | 16 (MinValue)
+local Main = Window:AddTab("Main")
+
+Main:AddSlider("WalkSpeed", function(s)
     game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
-end)
+end, {min = 16, max = 200})
 
-MainSection:NewSlider("JumpPower", "Jump Higher", 200, 50, function(s) -- 200 (MaxValue) | 50 (MinValue)
+Main:AddSlider("JumpPower", function(s)
     game.Players.LocalPlayer.Character.Humanoid.JumpPower = s
+end, {min = 50, max = 200})
+
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
+
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
 end)
 
---LUCKY
-local Lucky = Window:NewTab("Lucky Block")
-local LuckySection = Lucky:NewSection("Get Lucky Block Item")
-
-LuckySection:NewButton("Common Block", "Add That Item Type", function()
-    game:GetService("ReplicatedStorage").SpawnLuckyBlock:FireServer()
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
 end)
 
-LuckySection:NewButton("Super Block", "Add That Item Type", function()
-    game:GetService("ReplicatedStorage").SpawnSuperBlock:FireServer()
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
+
+local Lucky = Window:AddTab("Lucky Blocks")
+
+Lucky:AddLabel("Give Yourself Rewards")
+
+Lucky:AddButton("Common Block", function()
+    game.ReplicatedStorage.SpawnLuckyBlock:FireServer()
 end)
 
-LuckySection:NewButton("Diamond Block", "Add That Item Type", function()
-    game:GetService("ReplicatedStorage").SpawnDiamondBlock:FireServer()
+Lucky:AddButton("Super Block", function()
+    game.ReplicatedStorage.SpawnSuperBlock:FireServer()
 end)
 
-LuckySection:NewButton("Rainbow Block", "Add That Item Type", function()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
+Lucky:AddButton("Diamond Block", function()
+    game.ReplicatedStorage.SpawnDiamondBlock:FireServer()
 end)
 
-LuckySection:NewButton("Galaxy Block", "Add That Item Type", function()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
+Lucky:AddButton("Rainbow Block", function()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
 end)
 
-LuckySection:NewButton("Void Block", "Add That Item Type", function()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
+Lucky:AddButton("Galaxy Block", function()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
 end)
 
-local LuckySection = Lucky:NewSection("Limited Block")
-
-LuckySection:NewButton("Lava Block", "Add That Item Type", function()
-    game:GetService("ReplicatedStorage").SpawnLuckyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnLuckyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnSuperBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnSuperBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnDiamondBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnDiamondBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
+Lucky:AddButton("Void Block", function()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
 end)
 
-LuckySection:NewButton("Hacker Block", "Add That Item Type", function()
-    game:GetService("ReplicatedStorage").SpawnDiamondBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnDiamondBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnDiamondBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnDiamondBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnDiamondBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnRainbowBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
-    game:GetService("ReplicatedStorage").SpawnGalaxyBlock:FireServer()
+Lucky:AddLabel("Limited Blocks")
+
+Lucky:AddButton("Lava Block", function()
+    game.ReplicatedStorage.SpawnLuckyBlock:FireServer()
+    game.ReplicatedStorage.SpawnLuckyBlock:FireServer()
+    game.ReplicatedStorage.SpawnSuperBlock:FireServer()
+    game.ReplicatedStorage.SpawnSuperBlock:FireServer()
+    game.ReplicatedStorage.SpawnDiamondBlock:FireServer()
+    game.ReplicatedStorage.SpawnDiamondBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
 end)
 
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
+Lucky:AddButton("Hacker Block", function()
+    game.ReplicatedStorage.SpawnDiamondBlock:FireServer()
+    game.ReplicatedStorage.SpawnDiamondBlock:FireServer()
+    game.ReplicatedStorage.SpawnDiamondBlock:FireServer()
+    game.ReplicatedStorage.SpawnDiamondBlock:FireServer()
+    game.ReplicatedStorage.SpawnDiamondBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnRainbowBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
+    game.ReplicatedStorage.SpawnGalaxyBlock:FireServer()
 end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
