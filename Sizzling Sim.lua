@@ -1,618 +1,210 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "Sizzling Simulator", Duration = 4,})
 
---MAIN
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Common Player Stuff")
+local Window = library:AddWindow("Crystalline [Sizzling Simulator]", ui_options)
 
+local Main = Window:AddTab("Main")
 
-MainSection:NewSlider("WalkSpeed", "Increase Speed", 200, 16, function(s) -- 200 (MaxValue) | 16 (MinValue)
+Main:AddSlider("WalkSpeed", function(s)
     game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
-end)
+end, {min = 16, max = 200})
 
-MainSection:NewSlider("JumpPower", "Increase Jump Height", 200, 50, function(s) -- 200 (MaxValue) | 50 (MinValue)
+Main:AddSlider("JumpPower", function(s)
     game.Players.LocalPlayer.Character.Humanoid.JumpPower = s
+end, {min = 50, max = 200})
+
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
+
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
 end)
 
-MainSection:NewButton("Infinite Yield", "Execute Infinite Yeild", function()
-    loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
 end)
 
---MONEY
-local Money = Window:NewTab("Collect and Dropoff")
-local MoneySection = Money:NewSection("Main Money and Meat stuff")
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
 
+local Money = Window:AddTab("Collect and Dropoff")
 
-MoneySection:NewButton("Collect", "It will collect the money waiting at the grill", function()
-local args = {
-    [1] = "Collect Grill Coins"
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
+Money:AddButton("Collect Cash", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Collect Grill Coins")
 end)
 
-
-MoneySection:NewButton("Dropoff Meat", "Sends meat to your grill", function()
-local args = {
-    [1] = "Drop Off Meat"
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
+Money:AddButton("Dropoff Meat", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Drop Off Meat")
 end)
 
---Teleport
-local Teleport = Window:NewTab("Teleport")
-local TeleportSection = Teleport:NewSection("OWN THE ZONE FIRST FOR IT TO WORK!!")
-local TeleportSection = Teleport:NewSection("Cannon TP")
+local Teleport = Window:AddTab("Teleport")
 
-TeleportSection:NewButton("Zone 1", "TP to Zone 1", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 1
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Zone 1", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 1)
 end)
 
-TeleportSection:NewButton("Zone 2", "TP to Zone 2", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 2
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Zone 2", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 2)
 end)
 
-TeleportSection:NewButton("Zone 3", "TP to Zone 3", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 3
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Zone 3", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 3)
 end)
 
-TeleportSection:NewButton("Zone 4", "TP to Zone 4", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 4
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Zone 4", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 4)
 end)
 
-TeleportSection:NewButton("Zone 5", "TP to Zone 5", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 5
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Zone 5", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 5)
 end)
 
-TeleportSection:NewButton("Zone 6", "TP to Zone 6", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 6
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Zone 6", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 6)
 end)
 
-TeleportSection:NewButton("Zone 7", "TP to Zone 7", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 7
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Zone 7", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 7)
 end)
 
-TeleportSection:NewButton("Zone 8", "TP to Zone 8", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 8
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Zone 8", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 8)
 end)
 
-TeleportSection:NewButton("Zone 9", "TP to Zone 9", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 9
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Zone 9", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 9)
 end)
 
-TeleportSection:NewButton("Zone 10", "TP to Zone 10", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 10
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Zone 10", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 10)
 end)
 
-TeleportSection:NewButton("Boss Area", "TP to Boss Area", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 13
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Boss Area", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 13)
 end)
 
-
-TeleportSection:NewButton("Black Forest", "TP to Black Forest", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 11
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Black Forest", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 11)
 end)
 
-TeleportSection:NewButton("Winter Forest", "TP to Winter Forest", function()
-local args = {
-    [1] = "Shoot To Area",
-    [2] = 12
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Teleport:AddButton("Winter Forest", function()
+    game.ReplicatedStorage.RemoteFunction:InvokeServer("Teleport Area", 12)
 end)
 
-local TeleportSection = Teleport:NewSection("Force Teleport")
+local Chest = Window:AddTab("Chest Opener")
 
-TeleportSection:NewButton("Zone 1", "Force Zone 1", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 1
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Chest:AddButton("Zone 2 Chest", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Open Chest", 2)
 end)
 
-TeleportSection:NewButton("Zone 2", "Force Zone 2", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 2
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Chest:AddButton("Zone 6 Chest", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Open Chest", 3)
 end)
 
-TeleportSection:NewButton("Zone 3", "Force Zone 3", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 3
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Chest:AddButton("Zone 8 Chest", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Open Chest", 4)
 end)
 
-TeleportSection:NewButton("Zone 4", "Force Zone 4", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 4
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Chest:AddButton("Zone 9 Chest", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Open Chest", 5)
 end)
 
-TeleportSection:NewButton("Zone 5", "Force Zone 5", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 5
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Chest:AddButton("Zone 10 Chest", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Open Chest", 6)
 end)
 
-TeleportSection:NewButton("Zone 6", "Force Zone 6", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 6
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Chest:AddButton("Zone 10 Rebirth Chest", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Open Chest", 7)
 end)
 
-TeleportSection:NewButton("Zone 7", "Force Zone 7", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 7
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Chest:AddButton("VIP Chest", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Open Chest", 1)
 end)
 
-TeleportSection:NewButton("Zone 8", "Force Zone 8", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 8
-}
+local Grills = Window:AddTab("Grills")
 
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Grills:AddButton("Buy 1 Grill", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Buy +1 Grill")
 end)
 
-TeleportSection:NewButton("Zone 9", "Force Zone 9", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 9
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Grills:AddButton("Upgrade Grill 1", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Upgrade Grill", 1)
 end)
 
-TeleportSection:NewButton("Zone 10", "Force Zone 10", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 10
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Grills:AddButton("Upgrade Grill 2", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Upgrade Grill", 2)
 end)
 
-TeleportSection:NewButton("Boss Area", "Force Boss Area", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 13
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Grills:AddButton("Upgrade Grill 3", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Upgrade Grill", 3)
 end)
 
-TeleportSection:NewButton("Black Forest", "Force Black Forest", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 11
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Grills:AddButton("Upgrade Grill 4", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Upgrade Grill", 4)
 end)
 
-TeleportSection:NewButton("Winter Forest", "Force Winter Forest", function()
-local args = {
-    [1] = "Teleport Area",
-    [2] = 12
-}
-
-game:GetService("ReplicatedStorage").RemoteFunction:InvokeServer(unpack(args))
-
+Grills:AddButton("Upgrade Grill 5", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Upgrade Grill", 5)
 end)
 
---Chest Opener
-local Chest = Window:NewTab("Chest Opener")
-local ChestSection = Chest:NewSection("YOU NEED TO TP TO CHEST AFTER OPENING!!")
+local Areas = Window:AddTab("Buy Areas")
 
-ChestSection:NewButton("Zone 2 Chest", "Open it", function()
-local args = {
-    [1] = "Open Chest",
-    [2] = 2
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Area 2", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 2)
 end)
 
-ChestSection:NewButton("Zone 6 Chest", "Open it", function()
-local args = {
-    [1] = "Open Chest",
-    [2] = 3
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Area 3", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 3)
 end)
 
-ChestSection:NewButton("Zone 8 Chest", "Open it", function()
-local args = {
-    [1] = "Open Chest",
-    [2] = 4
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Area 4", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 4)
 end)
 
-ChestSection:NewButton("Zone 9 Chest", "Open it", function()
-local args = {
-    [1] = "Open Chest",
-    [2] = 5
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Area 5", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 5)
 end)
 
-ChestSection:NewButton("Zone 10 Chest", "Open it", function()
-local args = {
-    [1] = "Open Chest",
-    [2] = 6
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Area 6", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 6)
 end)
 
-ChestSection:NewButton("Zone 10 Rebirth Chest", "Open it", function()
-local args = {
-    [1] = "Open Chest",
-    [2] = 7
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Area 7", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 7)
 end)
 
-ChestSection:NewButton("VIP Chest", "Open it", function()
-local args = {
-    [1] = "Open Chest",
-    [2] = 1
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Area 8", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 8)
 end)
 
---Grills
-local Grills = Window:NewTab("Grill auto buy/upgrade")
-local GrillsSection = Grills:NewSection("Buy Grill")
-
-GrillsSection:NewButton("Buy 1 grill", "Buy a Grill", function()
-local args = {
-    [1] = "Buy +1 Grill"
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Area 9", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 9)
 end)
 
-local GrillsSection = Grills:NewSection("Upgrade Grills")
-
-GrillsSection:NewButton("Upgrade Grill 1", "Upgrades First Grill", function()
-local args = {
-    [1] = "Upgrade Grill",
-    [2] = 1
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Area 10", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 10)
 end)
 
-GrillsSection:NewButton("Upgrade Grill 2", "Upgrades Second Grill", function()
-local args = {
-    [1] = "Upgrade Grill",
-    [2] = 2
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Black Forest", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 11)
 end)
 
-GrillsSection:NewButton("Upgrade Grill 3", "Upgrades Third Grill", function()
-local args = {
-    [1] = "Upgrade Grill",
-    [2] = 3
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Areas:AddButton("Buy Winter Forest", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Purchase Area", 12)
 end)
 
-GrillsSection:NewButton("Upgrade Grill 4", "Upgrades Forth Grill", function()
-local args = {
-    [1] = "Upgrade Grill",
-    [2] = 4
-}
+local Rebirth = Window:AddTab("Auto Rebirth")
 
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Rebirth:AddButton("Auto Rebirth x1", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Rebirth", 1)
 end)
 
-GrillsSection:NewButton("Upgrade Grill 5", "Upgrades Fifth Grill", function()
-local args = {
-    [1] = "Upgrade Grill",
-    [2] = 5
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Rebirth:AddButton("Auto Rebirth x3", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Rebirth", 3)
 end)
 
---Area
-local Area = Window:NewTab("Buy Area")
-local AreaSection = Area:NewSection("Buy Area")
-
-AreaSection:NewButton("Buy Area 2", "Buy Second Area", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 2
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
+Rebirth:AddButton("Auto Rebirth x5", function()
+    game.ReplicatedStorage.RemoteEvent:FireServer("Rebirth", 5)
 end)
-
-AreaSection:NewButton("Buy Area 3", "Buy Third Area", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 3
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-AreaSection:NewButton("Buy Area 4", "Buy Forth Area", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 4
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-AreaSection:NewButton("Buy Area 5", "Buy Fifth Area", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 5
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-AreaSection:NewButton("Buy Area 6", "Buy Sixth Area", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 6
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-AreaSection:NewButton("Buy Area 7", "Buy Seventh Area", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 7
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-AreaSection:NewButton("Buy Area 8", "Buy Eight Area", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 8
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-AreaSection:NewButton("Buy Area 9", "Buy Ninth Area", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 9
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-AreaSection:NewButton("Buy Area 10", "Buy Tenth Area", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 10
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-AreaSection:NewButton("Buy Black Forest", "Buy Black Forest", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 11
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-AreaSection:NewButton("Buy Winter Forest", "Buy Winter Forest", function()
-local args = {
-    [1] = "Purchase Area",
-    [2] = 12
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
---Rebrith
-local Rebirth = Window:NewTab("Auto Rebirth")
-local RebirthSection = Rebirth:NewSection("Auto rebirth x3 and x5 are more expencive")
-
-RebirthSection:NewButton("Auto Rebirth x1", "Rebirth 1 Time", function()
-local args = {
-    [1] = "Rebirth",
-    [2] = 1
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-RebirthSection:NewButton("Auto Rebirth x3", "Rebirth 3 Times", function()
-local args = {
-    [1] = "Rebirth",
-    [2] = 3
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-RebirthSection:NewButton("Auto Rebirth x5", "Rebirth 5 Times", function()
-local args = {
-    [1] = "Rebirth",
-    [2] = 5
-}
-
-game:GetService("ReplicatedStorage").RemoteEvent:FireServer(unpack(args))
-
-end)
-
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
-end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
