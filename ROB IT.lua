@@ -1,67 +1,41 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "ROB IT", Duration = 4,})
 
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Common Things")
+local Window = library:AddWindow("Crystalline [ROB IT]", ui_options)
 
-MainSection:NewSlider("WalkSpeed", "Move Faster", 200, 16, function(s) -- 200 (MaxValue) | 16 (MinValue)
+local Main = Window:AddTab("Main")
+
+Main:AddSlider("WalkSpeed", function(s)
     game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
-end)
+end, {min = 16, max = 200})
 
-MainSection:NewSlider("JumpPower", "Jump Higher", 200, 50, function(s) -- 200 (MaxValue) | 50 (MinValue)
+Main:AddSlider("JumpPower", function(s)
     game.Players.LocalPlayer.Character.Humanoid.JumpPower = s
-end)
+end, {min = 50, max = 200})
 
-MainSection:NewButton("Tp To Van", "Teleport To It", function()
+Main:AddButton("Tp To Van", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = workspace.Map.CollectTruck.TouchPart.CFrame
 end)
 
-local Auto = Window:NewTab("Automation")
-local AutoSection = Auto:NewSection("Automatically Do Stuff")
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
 
-AutoSection:NewButton("Steal All Items", "Take Everything On The Map", function()
-    for _, v in pairs(workspace.Map.StealableItems:GetChildren()) do
-        if v.Name ~= "Natural" then
-            game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("AutoGrabItems"):FireServer(v)
-        end
-    end
-    for _, v2 in pairs(workspace.Map.StealableItems.Natural:GetChildren()) do
-	    game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("AutoGrabItems"):FireServer(v2)
-    end
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
 end)
 
-AutoSection:NewButton("Attack All NPC's", "Hit Them All", function()
-    for _, v in pairs(game.Workspace.Map.NPCS:GetChildren()) do
-        game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Tools"):WaitForChild("HitNPC"):FireServer(v, "Crowbar")
-    end
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
 end)
 
-AutoSection:NewButton("Lockpick All Doors", "Open All Doors", function()
-    for _, v in pairs(workspace.Map.Doors:GetChildren()) do
-        if v.Name ~= "Vent" then
-            for _, v2 in pairs(v:GetChildren()) do
-                game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Utilities"):WaitForChild("LockpickMinigame"):FireServer(v2, true)
-            end
-        end
-    end
-end)
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
 
-local AutoSection = Auto:NewSection("Must Be On The Power Box")
+local ESP = Window:AddTab("ESP")
 
-AutoSection:NewButton("Tp To Power Box", "Go To It", function()
-    game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = workspace.ElectricBox:GetPivot()
-end)
-
-AutoSection:NewButton("Hack Power Box", "Disable Cams", function()
-    game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Utilities"):WaitForChild("HackPowerBox"):FireServer(true)
-end)
-
-local ESP = Window:NewTab("ESP")
-local ESPSection = ESP:NewSection("See Things Through Walls")
-
-ESPSection:NewButton("ATM ESP", "See All Hackable ATM's", function()
+ESP:AddButton("ATM ESP", "See All Hackable ATM's", function()
     for _, v in pairs(workspace.Map.Others.ATM:GetChildren()) do
         for _, v2 in pairs(v:GetDescendants()) do
             if v2:IsA("ProximityPrompt") then
@@ -72,14 +46,14 @@ ESPSection:NewButton("ATM ESP", "See All Hackable ATM's", function()
     end
 end)
 
-ESPSection:NewButton("Vault ESP", "See All Vaults", function()
+ESP:AddButton("Vault ESP", function()
     for _, v in pairs(workspace.Map.VaultsPositions:GetChildren()) do
         local highlight = Instance.new("Highlight")
         highlight.Parent = v
     end
 end)
 
-ESPSection:NewButton("Printer ESP", "See All Printers", function()
+ESP:AddButton("Printer ESP", function()
     for _, v in pairs(workspace.Map.Others.Printer:GetChildren()) do
         if v.Name == "Printer" then
             local highlight = Instance.new("Highlight")
@@ -88,7 +62,7 @@ ESPSection:NewButton("Printer ESP", "See All Printers", function()
     end
 end)
 
-ESPSection:NewButton("Keycard Guard ESP", "See Guard With Keycard", function()
+ESP:AddButton("Keycard Guard ESP", function()
     for _, v in pairs(workspace.Map.NPCS:GetChildren()) do
         if v:FindFirstChild("Keycard") then
             local highlight = Instance.new("Highlight")
@@ -97,22 +71,20 @@ ESPSection:NewButton("Keycard Guard ESP", "See Guard With Keycard", function()
     end
 end)
 
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
+local Manual = Window:AddTab("Manual")
 
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-    Library:ToggleUI()
+Manual:AddButton("Complete Minigame", function()
+    game.ReplicatedStorage.Remotes.MinigameEvent:FireServer("Finished", true)
 end)
 
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
+local Auto = Window:AddTab("Automation")
+
+Auto:AddButton("Attack All NPC's", function()
+    for _, v in pairs(game.Workspace.Map.NPCS:GetChildren()) do
+        game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Tools"):WaitForChild("HitNPC"):FireServer(v, "Crowbar")
+    end
+end)
+
+Auto:AddButton("Tp To Power Box", function()
+    game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = workspace.ElectricBox:GetPivot()
+end)
