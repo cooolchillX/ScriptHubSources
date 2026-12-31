@@ -1,23 +1,37 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "Build A Boat For Treasure", Duration = 4,})
 
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Common Things")
+local Window = library:AddWindow("Crystalline [Build A Boat For Treasure]", ui_options)
 
-MainSection:NewSlider("WalkSpeed", "Move Faster", 200, 16, function(s) -- 200 (MaxValue) | 16 (MinValue)
+local Main = Window:AddTab("Main")
+
+Main:AddSlider("WalkSpeed", function(s)
     game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
-end)
+end, {min = 16, max = 200})
 
-MainSection:NewSlider("JumpPower", "Jump Higher", 200, 50, function(s) -- 200 (MaxValue) | 50 (MinValue)
+Main:AddSlider("JumpPower", function(s)
     game.Players.LocalPlayer.Character.Humanoid.JumpPower = s
+end, {min = 50, max = 200})
+
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
+
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
 end)
 
-local Farm = Window:NewTab("Farming")
-local FarmSection = Farm:NewSection("Stuff To Farm")
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
+end)
 
-FarmSection:NewButton("Build Farm Path", "Build A Stable Path", function()
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
+
+local Farm = Window:AddTab("Farm")
+
+Farm:AddButton("Build Farm Path", function()
     local floor = Instance.new("Part")
     floor.Position = Vector3.new(-50, 95, 1830)
     floor.Size = Vector3.new(20, 2, 2048)
@@ -47,7 +61,7 @@ FarmSection:NewButton("Build Farm Path", "Build A Stable Path", function()
     floor4.Parent = game.workspace
 end)
 
-FarmSection:NewButton("Start Farm", "From Spawn To Chest", function()
+Farm:AddButton("Start Farm", function()
     local humanoidRootPart = game.Players.LocalPlayer.Character.HumanoidRootPart
     local runService = game:GetService("RunService")
 
@@ -76,29 +90,9 @@ FarmSection:NewButton("Start Farm", "From Spawn To Chest", function()
     end)
 end)
 
-FarmSection:NewButton("Delete Farm Path", "Remove The Path Used", function()
+Farm:AddButton("Delete Farm Path", function()
     game.workspace.Floor1:Destroy()
     game.workspace.Floor2:Destroy()
     game.workspace.Floor3:Destroy()
     game.workspace.Floor4:Destroy()
 end)
-
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
-end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
