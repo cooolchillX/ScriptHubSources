@@ -1,5 +1,4 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 local infjump
 local npcesptable = {}
@@ -133,14 +132,15 @@ end
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "RUNAWAYS", Duration = 4,})
 
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Common Things")
+local Window = library:AddWindow("Crystalline [RUNAWAYS]", ui_options)
 
-MainSection:NewSlider("Set Speed", "Changed How Fast TP Walk Is", 10, 1, function(s) -- 10 (MaxValue) | 1 (MinValue)
+local Main = Window:AddTab("Main")
+
+Main:AddSlider("Set Speed", function(s)
     speed = s
-end)
+end, {min = 1, max = 10})
 
-MainSection:NewToggle("TP Walk", "Increase Movement Speed", function(state)
+Main:AddSwitch("TP Walk", function(state)
     if state then
         startTPWalk()
     else
@@ -148,7 +148,7 @@ MainSection:NewToggle("TP Walk", "Increase Movement Speed", function(state)
     end
 end)
 
-MainSection:NewToggle("Infinite Jump", "Increase Velocity Every Jump", function(state)
+Main:AddSwitch("Infinite Jump", function(state)
     if state then
         infjump = game.UserInputService.InputBegan:Connect(function(input, gameProcessed)
             if gameProcessed then
@@ -163,10 +163,24 @@ MainSection:NewToggle("Infinite Jump", "Increase Velocity Every Jump", function(
     end
 end)
 
-local ESP = Window:NewTab("ESP")
-local ESPSection = ESP:NewSection("See Things Through Walls")
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
 
-ESPSection:NewToggle("NPC ESP", "See NPC's Through Walls", function(state)
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
+end)
+
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
+end)
+
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
+
+local ESP = Window:AddTab("ESP")
+
+ESP:AddSwitch("NPC ESP", function(state)
     if state then
         npcesp = true
         for _, v in pairs(game.workspace.NPCs:GetChildren()) do
@@ -218,7 +232,7 @@ ESPSection:NewToggle("NPC ESP", "See NPC's Through Walls", function(state)
     end
 end)
 
-ESPSection:NewToggle("Lootable Object ESP", "See Lootable Objects Through Walls", function(state)
+ESP:AddSwitch("Lootable Object ESP", function(state)
     if state then
         lootableesp = true
         for _, v in pairs(game.workspace.Map:GetDescendants()) do
@@ -286,7 +300,7 @@ ESPSection:NewToggle("Lootable Object ESP", "See Lootable Objects Through Walls"
     end
 end)
 
-ESPSection:NewToggle("Loose Loot ESP", "See Loose Loot Through Walls", function(state)
+ESP:AddSwitch("Loose Loot ESP", function(state)
     if state then
         looselootesp = true
         for _, v in pairs(game.workspace.Loot:GetChildren()) do
@@ -344,7 +358,7 @@ ESPSection:NewToggle("Loose Loot ESP", "See Loose Loot Through Walls", function(
     end
 end)
 
-ESPSection:NewToggle("Cash ESP", "See Cash Through Walls", function(state)
+ESP:AddSwitch("Cash ESP", function(state)
     if state then
         cashesp = true
         for _, v in pairs(game.workspace.Cash:GetChildren()) do
@@ -402,14 +416,13 @@ ESPSection:NewToggle("Cash ESP", "See Cash Through Walls", function(state)
     end
 end)
 
-local Aura = Window:NewTab("Aura")
-local AuraSection = Aura:NewSection("Do Things Near You")
+local Aura = Window:AddTab("Aura")
 
-AuraSection:NewSlider("Trigger Range", "Distance Before It Tries Attacking", 50, 10, function(s) -- 50 (MaxValue) | 10 (MinValue)
+Aura:AddSlider("Trigger Range", function(s)
     range = s
-end)
+end, {min = 10, max = 50})
 
-AuraSection:NewToggle("Kill Aura", "Kill Things Near You", function(state)
+Aura:AddSwitch("Kill Aura", function(state)
     if state then
         killaura = true
         for _, v in pairs(game.workspace.NPCs:GetChildren()) do
@@ -451,7 +464,7 @@ AuraSection:NewToggle("Kill Aura", "Kill Things Near You", function(state)
     end
 end)
 
-AuraSection:NewToggle("Damage Objects Aura", "Damage Things Near You", function(state)
+Aura:AddSwitch("Damage Objects Aura", function(state)
     if state then
         damageobject = true
         for _, v in pairs(game.workspace.Map:GetDescendants()) do
@@ -497,7 +510,7 @@ AuraSection:NewToggle("Damage Objects Aura", "Damage Things Near You", function(
     end
 end)
 
-AuraSection:NewToggle("Collect Cash Aura", "Collects Nearby Money", function(state)
+Aura:AddSwitch("Collect Cash Aura", function(state)
     if state then
         cash = true
         for _, v in pairs(game.workspace.Cash:GetChildren()) do
@@ -535,7 +548,7 @@ AuraSection:NewToggle("Collect Cash Aura", "Collects Nearby Money", function(sta
     end
 end)
 
-AuraSection:NewToggle("Break Windows Aura", "Destroys All Glass", function(state)
+Aura:AddSwitch("Break Windows Aura", function(state)
     if state then
         glass = true
         for _, v in pairs(game.workspace.Map:GetDescendants()) do
@@ -577,14 +590,15 @@ AuraSection:NewToggle("Break Windows Aura", "Destroys All Glass", function(state
     end
 end)
 
-local Car = Window:NewTab("Vehicle")
-local CarSection = Car:NewSection("Modify Your Car")
+local Car = Window:AddTab("Vehicle")
 
-CarSection:NewSlider("Boost Amount", "How much To Multiply It By", 5, 1, function(s) -- 5 (MaxValue) | 1 (MinValue)
+Car:AddSlider("Boost Amount", function(s)
     boost = s
-end)
+end, {min = 1, max = 5})
 
-CarSection:NewButton("Boost Acceleration", "Apply The Buff", function()
+local CarRow = Car:AddHorizontalAlignment()
+
+CarRow:AddButton("Boost Acceleration", function()
     for _, v in pairs(game.workspace.Vehicles:GetChildren()) do
         if v.Name ~= "Police" then
             if v:FindFirstChild("VehicleProperty") then
@@ -595,7 +609,7 @@ CarSection:NewButton("Boost Acceleration", "Apply The Buff", function()
     end
 end)
 
-CarSection:NewButton("Boost Torque", "Apply The Buff", function()
+CarRow:AddButton("Boost Torque", function()
     for _, v in pairs(game.workspace.Vehicles:GetChildren()) do
         if v.Name ~= "Police" then
             if v:FindFirstChild("VehicleProperty") then
@@ -606,7 +620,7 @@ CarSection:NewButton("Boost Torque", "Apply The Buff", function()
     end
 end)
 
-CarSection:NewButton("Boost Top Speed", "Apply The Buff", function()
+CarRow:AddButton("Boost Top Speed", function()
     for _, v in pairs(game.workspace.Vehicles:GetChildren()) do
         if v.Name ~= "Police" then
             if v:FindFirstChild("VehicleProperty") then
@@ -616,23 +630,3 @@ CarSection:NewButton("Boost Top Speed", "Apply The Buff", function()
         end
     end
 end)
-
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
-end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
