@@ -1,5 +1,4 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 local nocliptable = {}
 local noclip = false
@@ -468,39 +467,39 @@ end)
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "Refinery Caves 2", Duration = 4,})
 
-local Player = Window:NewTab("Player")
-local PlayerSection = Player:NewSection("Change Things About Your Player")
+local Window = library:AddWindow("Crystalline [Refinery Caves 2]", ui_options)
 
-PlayerSection:NewSlider("WalkSpeed", "Player Speed", 100, 16, function(s) -- 100 (MaxValue) | 16 (MinValue)
+local Main = Window:AddTab("Main")
+
+Main:AddSlider("WalkSpeed", function(s)
     game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
-end)
+end, {min = 16, max = 100})
 
-PlayerSection:NewSlider("JumpPower", "Player Jump Height", 100, 50, function(s) -- 100 (MaxValue) | 50 (MinValue)
+Main:AddSlider("JumpPower", function(s)
     game.Players.LocalPlayer.Character.Humanoid.JumpPower = s
-    game.Players.LocalPlayer.Character.Humanoid.JumpHeight = s
-end)
+end, {min = 50, max = 100})
 
-PlayerSection:NewSlider("HipHeight", "Player From Ground Offset", 50, 0, function(s) -- 50 (MaxValue) | 0 (MinValue)
+Main:AddSlider("HipHeight", function(s)
     game.Players.LocalPlayer.Character.Humanoid.HipHeight = s
-end)
+end, {min = 0, max = 50})
 
-PlayerSection:NewSlider("Field Of View", "Player FOV", 120, 70, function(s) -- 120 (MaxValue) | 70 (MinValue)
+Main:AddSlider("Field Of View", function(s)
     game.Workspace.Camera.FieldOfView = s
-end)
+end, {min = 70, max = 120})
 
-PlayerSection:NewSlider("Gravity", "Player Gravity", 1000, 0, function(s) -- 1000 (MaxValue) | 0 (MinValue)
+Main:AddSlider("Gravity", function(s)
     game.Workspace.Gravity = s
-end)
+end, {min = 0, max = 1000})
 
-PlayerSection:NewButton("Reset Gravity", "Reset Your Gravity To Default", function()
+Main:AddButton("Reset Gravity", function()
     game.Workspace.Gravity = 196.2
 end)
 
-PlayerSection:NewSlider("Max Camera Zoom", "Changed How Far You Can Zoom Out", 200, 80, function(s) -- 200 (MaxValue) | 80 (MinValue)
+Main:AddSlider("Max Camera Zoom", function(s)
     game.Players.LocalPlayer.CameraMaxZoomDistance = s
-end)
+end, {min = 80, max = 200})
 
-PlayerSection:NewToggle("Noclip", "Clip Through Walls", function(state)
+Main:AddSwitch("Noclip", function(state)
     if state then
         noclip = true
         for _, v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
@@ -528,7 +527,7 @@ PlayerSection:NewToggle("Noclip", "Clip Through Walls", function(state)
     end
 end)
 
-PlayerSection:NewToggle("Fly", "Fly Into The Air", function(state)
+Main:AddSwitch("Fly", function(state)
     if state then
         startFly()
     else
@@ -536,11 +535,11 @@ PlayerSection:NewToggle("Fly", "Fly Into The Air", function(state)
     end
 end)
 
-PlayerSection:NewSlider("Fly Speed", "Change How Fast You Fly", 500, 100, function(s) -- 500 (MaxValue) | 100 (MinValue)
+Main:AddSlider("Fly Speed", function(s)
     FlySpeed = s
-end)
+end, {min = 100, max = 500})
 
-PlayerSection:NewToggle("Vehicle Fly", "Fly Into The Air", function(state)
+Main:AddSwitch("Vehicle Fly", function(state)
     if state then
         vflyOn()
     else
@@ -548,19 +547,11 @@ PlayerSection:NewToggle("Vehicle Fly", "Fly Into The Air", function(state)
     end
 end)
 
-PlayerSection:NewSlider("Vehicle Fly Speed", "Change How Fast You Fly", 500, 100, function(s) -- 500 (MaxValue) | 100 (MinValue)
+Main:AddSlider("Vehicle Fly Speed", function(s)
     VehicleFlySpeed = s
-end)
+end, {min = 100, max = 500})
 
-PlayerSection:NewToggle("Disable Object Noclip On Hard Dragger", "Disables Objects From Being Able To Clip", function(state)
-    if state then
-        dragclip = true
-    else
-        dragclip = false
-    end
-end)
-
-PlayerSection:NewToggle("Hard Dragger", "Be Able To Pick Up Heavy Things", function(state)
+Main:AddSwitch("Hard Dragger", function(state)
     if state then
         drag = true
         for _, v in pairs(game.workspace.Grab:GetDescendants()) do
@@ -626,10 +617,34 @@ PlayerSection:NewToggle("Hard Dragger", "Be Able To Pick Up Heavy Things", funct
     end
 end)
 
-local ItemTeleport = Window:NewTab("Item Teleports")
-local ItemTeleportSection = ItemTeleport:NewSection("Teleport Objects")
+Main:AddSwitch("Disable Object Noclip On Hard Dragger", function(state)
+    if state then
+        dragclip = true
+    else
+        dragclip = false
+    end
+end)
 
-ItemTeleportSection:NewButton("Create TP Point", "Make The Point", function()
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
+
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
+end)
+
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
+end)
+
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
+
+local Item = Window:AddTab("Item Teleports")
+
+local ItemPointRow = Item:AddHorizontalAlignment()
+
+ItemPointRow:AddButton("Create TP Point", function()
     local waitforclick
     game.StarterGui:SetCore("SendNotification", {Title = "Waiting", Text = "Click Where You Want The Point", Duration = 4,})
     waitforclick = game.UserInputService.InputBegan:Connect(function(input, gameProcessed)
@@ -671,23 +686,27 @@ ItemTeleportSection:NewButton("Create TP Point", "Make The Point", function()
     end)
 end)
 
-ItemTeleportSection:NewButton("TP To Point", "Tp You To The Point", function()
+ItemPointRow:AddButton("TP To Point", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = game.workspace.TpPoint.CFrame
 end)
 
-ItemTeleportSection:NewButton("Delete TP Point", "Remove The Point", function()
+ItemPointRow:AddButton("Delete TP Point", function()
     game.workspace.TpPoint:Destroy()
 end)
 
-ItemTeleportSection:NewDropdown("Where To TP Things To", "Preset Spots To TP Objects To", {"TP Point", "Silvers Sellzone", "Tuckers Sellzone"}, function(currentOption)
+local tptodropdown = Item:AddDropdown("Where To TP Things To", function(currentOption)
     tplocation = currentOption
 end)
 
-ItemTeleportSection:NewSlider("Range", "Range For Teleporting Nearby Objects", 30, 10, function(s) -- 30 (MaxValue) | 10 (MinValue)
-    range = s
-end)
+for _, v in pairs({"TP Point", "Silvers Sellzone", "Tuckers Sellzone"}) do
+    tptodropdown:Add(v)
+end
 
-ItemTeleportSection:NewToggle("Don't Return To Old Position", "Teleports You Back To Before You Teleported", function(state)
+Item:AddSlider("Range", function(s)
+    range = s
+end, {min = 10, max = 30})
+
+Item:AddSwitch("Don't Return To Old Position", function(state)
     if state then
         noold = true
     else
@@ -695,7 +714,9 @@ ItemTeleportSection:NewToggle("Don't Return To Old Position", "Teleports You Bac
     end
 end)
 
-ItemTeleportSection:NewButton("Select A Tree", "Selects The Tree You Want To TP", function()
+local ItemTreeTPRow = Item:AddHorizontalAlignment()
+
+ItemTreeTPRow:AddButton("Select A Tree", function()
     local waitforclick
     game.StarterGui:SetCore("SendNotification", {Title = "Waiting", Text = "Click One The Object To Select It", Duration = 4,})
     waitforclick = game.UserInputService.InputBegan:Connect(function(input, gameProcessed)
@@ -712,7 +733,7 @@ ItemTeleportSection:NewButton("Select A Tree", "Selects The Tree You Want To TP"
     end)
 end)
 
-ItemTeleportSection:NewButton("TP Selected Tree", "TP It", function()
+ItemTreeTPRow:AddButton("TP Selected Tree", function()
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     local old = hrp.CFrame
     if selectedinstance then
@@ -742,7 +763,7 @@ ItemTeleportSection:NewButton("TP Selected Tree", "TP It", function()
     end
 end)
 
-ItemTeleportSection:NewButton("TP All Nearby Items", "TP It", function()
+Item:AddButton("TP All Nearby Items", function()
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     local old = hrp.CFrame
     local objects = {}
@@ -786,7 +807,7 @@ ItemTeleportSection:NewButton("TP All Nearby Items", "TP It", function()
     objects = {}
 end)
 
-ItemTeleportSection:NewButton("Fix Grabbing For Nearby Objects", "Fixes The Grabbing Issue With The Proton", function()
+Item:AddButton("Fix Grabbing For Nearby Items", function()
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace.Grab:GetChildren()) do
         if v:IsA("Model") and v.PrimaryPart then
@@ -801,10 +822,11 @@ ItemTeleportSection:NewButton("Fix Grabbing For Nearby Objects", "Fixes The Grab
     game.StarterGui:SetCore("SendNotification", {Title = "Finished", Text = "Fixed Nearby Objects", Duration = 4,})
 end)
 
-local Teleport = Window:NewTab("Teleport")
-local TeleportSection = Teleport:NewSection("Novabay Surface")
+local Teleport = Window:AddTab("Teleport")
 
-TeleportSection:NewButton("Teleport To Your Plot", "Gets You Back To Your Own Plot", function()
+Teleport:AddLabel("Novabay Surface")
+
+Teleport:AddButton("Teleport To Your Plot", function()
     for _, v in pairs(game.workspace.Plots:GetChildren()) do
         if v:GetAttribute("Owner") == game.Players.LocalPlayer.Name then
             local humanoid = game.Players.LocalPlayer.Character.Humanoid
@@ -819,7 +841,7 @@ TeleportSection:NewButton("Teleport To Your Plot", "Gets You Back To Your Own Pl
     end
 end)
 
-TeleportSection:NewDropdown("Teleport To A Plot", "Select A Plot To Teleport To", {"Plot1", "Plot2", "Plot3", "Plot4", "Plot5", "Plot6", "Plot7", "Plot8"}, function(currentOption)
+local plottpdropdown = Teleport:AddDropdown("Teleport To A Plot", function(currentOption)
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -830,7 +852,11 @@ TeleportSection:NewDropdown("Teleport To A Plot", "Select A Plot To Teleport To"
     end
 end)
 
-TeleportSection:NewButton("RCS", "Teleport There", function()
+for _, v in pairs({"Plot1", "Plot2", "Plot3", "Plot4", "Plot5", "Plot6", "Plot7", "Plot8"}) do
+    plottpdropdown:Add(v)
+end
+
+Teleport:AddButton("RCS", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -841,7 +867,7 @@ TeleportSection:NewButton("RCS", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Land Agency", "Teleport There", function()
+Teleport:AddButton("Land Agency", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -852,7 +878,7 @@ TeleportSection:NewButton("Land Agency", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Silver's Sellzone", "Teleport There", function()
+Teleport:AddButton("Silver's Sellzone", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -863,7 +889,7 @@ TeleportSection:NewButton("Silver's Sellzone", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Craig's Dealership", "Teleport There", function()
+Teleport:AddButton("Craig's Dealership", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -874,7 +900,7 @@ TeleportSection:NewButton("Craig's Dealership", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Tuckers's Sellzone", "Teleport There", function()
+Teleport:AddButton("Tucker's Sellzone", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -885,7 +911,7 @@ TeleportSection:NewButton("Tuckers's Sellzone", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Nautic Finds", "Teleport There", function()
+Teleport:AddButton("Nautic Finds", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -896,7 +922,7 @@ TeleportSection:NewButton("Nautic Finds", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Coal's Furniture", "Teleport There", function()
+Teleport:AddButton("Coal's Furniture", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -907,7 +933,7 @@ TeleportSection:NewButton("Coal's Furniture", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Marble Valley", "Teleport There", function()
+Teleport:AddButton("Marble Valley", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -918,7 +944,7 @@ TeleportSection:NewButton("Marble Valley", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Jungle", "Teleport There", function()
+Teleport:AddButton("Jungle", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -929,7 +955,7 @@ TeleportSection:NewButton("Jungle", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Stone Cradle", "Teleport There", function()
+Teleport:AddButton("Stone Cradle", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -940,7 +966,7 @@ TeleportSection:NewButton("Stone Cradle", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Murk's Shack", "Teleport There", function()
+Teleport:AddButton("Murk's Shack", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -951,7 +977,7 @@ TeleportSection:NewButton("Murk's Shack", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Lighthouse", "Teleport There", function()
+Teleport:AddButton("Lighthouse", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -962,7 +988,7 @@ TeleportSection:NewButton("Lighthouse", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Deadzone", "Teleport There", function()
+Teleport:AddButton("Deadzone", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -973,7 +999,7 @@ TeleportSection:NewButton("Deadzone", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Swamp", "Teleport There", function()
+Teleport:AddButton("Swamp", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -984,7 +1010,7 @@ TeleportSection:NewButton("Swamp", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Dell's Shipyard", "Teleport There", function()
+Teleport:AddButton("Dell's Shipyard", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -995,7 +1021,7 @@ TeleportSection:NewButton("Dell's Shipyard", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Quarry", "Teleport There", function()
+Teleport:AddButton("Quarry", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1006,9 +1032,9 @@ TeleportSection:NewButton("Quarry", "Teleport There", function()
     end
 end)
 
-local TeleportSection = Teleport:NewSection("Nova's Cave System")
+Teleport:AddLabel("Nova's Cave System")
 
-TeleportSection:NewButton("Layer 1", "Teleport There", function()
+Teleport:AddButton("Layer 1", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1019,7 +1045,7 @@ TeleportSection:NewButton("Layer 1", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Layer 2", "Teleport There", function()
+Teleport:AddButton("Layer 2", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1030,7 +1056,7 @@ TeleportSection:NewButton("Layer 2", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Wizard", "Teleport There", function()
+Teleport:AddButton("Wizard", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1041,7 +1067,7 @@ TeleportSection:NewButton("Wizard", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Lush Shop", "Teleport There", function()
+Teleport:AddButton("Lush Shop", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1052,7 +1078,7 @@ TeleportSection:NewButton("Lush Shop", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Overgrown Podium", "Teleport There", function()
+Teleport:AddButton("Overgrown Podium", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1063,7 +1089,7 @@ TeleportSection:NewButton("Overgrown Podium", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Layer 3", "Teleport There", function()
+Teleport:AddButton("Layer 3", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1074,7 +1100,7 @@ TeleportSection:NewButton("Layer 3", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Layer 4", "Teleport There", function()
+Teleport:AddButton("Layer 4", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1085,7 +1111,7 @@ TeleportSection:NewButton("Layer 4", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Layer 4 Castle", "Teleport There", function()
+Teleport:AddButton("Layer 4 Castle", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1096,9 +1122,9 @@ TeleportSection:NewButton("Layer 4 Castle", "Teleport There", function()
     end
 end)
 
-local TeleportSection = Teleport:NewSection("Frozen Castle")
+Teleport:AddLabel("Frozen Castle")
 
-TeleportSection:NewButton("Library", "Teleport There", function()
+Teleport:AddButton("Library", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1109,7 +1135,7 @@ TeleportSection:NewButton("Library", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("King's Quarter", "Teleport There", function()
+Teleport:AddButton("King's Quarter", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1120,7 +1146,7 @@ TeleportSection:NewButton("King's Quarter", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Dining Room", "Teleport There", function()
+Teleport:AddButton("Dining Room", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1131,7 +1157,7 @@ TeleportSection:NewButton("Dining Room", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Jail Cells", "Teleport There", function()
+Teleport:AddButton("Jail Cells", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1142,7 +1168,7 @@ TeleportSection:NewButton("Jail Cells", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Wizard's Room", "Teleport There", function()
+Teleport:AddButton("Wizard's Room", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1153,7 +1179,7 @@ TeleportSection:NewButton("Wizard's Room", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Treasure Room", "Teleport There", function()
+Teleport:AddButton("Treasure Room", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1164,9 +1190,9 @@ TeleportSection:NewButton("Treasure Room", "Teleport There", function()
     end
 end)
 
-local TeleportSection = Teleport:NewSection("Ocean")
+Teleport:AddLabel("Ocean")
 
-TeleportSection:NewButton("Oil Rig", "Teleport There", function()
+Teleport:AddButton("Oil Rig", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1177,9 +1203,9 @@ TeleportSection:NewButton("Oil Rig", "Teleport There", function()
     end
 end)
 
-local TeleportSection = Teleport:NewSection("Rosewell")
+Teleport:AddLabel("Rosewell")
 
-TeleportSection:NewButton("Araw's Automation", "Teleport There", function()
+Teleport:AddButton("Araw's Automation", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1190,7 +1216,7 @@ TeleportSection:NewButton("Araw's Automation", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Vi's Logics", "Teleport There", function()
+Teleport:AddButton("Vi's Logics", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1201,7 +1227,7 @@ TeleportSection:NewButton("Vi's Logics", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Vi's Lab", "Teleport There", function()
+Teleport:AddButton("Vi's Lab", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1212,7 +1238,7 @@ TeleportSection:NewButton("Vi's Lab", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Vi's Lab Inside", "Teleport There", function()
+Teleport:AddButton("Vi's Lab Inside", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1223,7 +1249,7 @@ TeleportSection:NewButton("Vi's Lab Inside", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Crash Site", "Teleport There", function()
+Teleport:AddButton("Crash Site", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1234,7 +1260,7 @@ TeleportSection:NewButton("Crash Site", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("The Aether", "Teleport There", function()
+Teleport:AddButton("The Aether", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1245,7 +1271,7 @@ TeleportSection:NewButton("The Aether", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Meteor Spawn", "Teleport There", function()
+Teleport:AddButton("Meteor Spawn", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1256,7 +1282,7 @@ TeleportSection:NewButton("Meteor Spawn", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Sarcophagus", "Teleport There", function()
+Teleport:AddButton("Sarcophagus", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1267,7 +1293,7 @@ TeleportSection:NewButton("Sarcophagus", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Miners Hideout", "Teleport There", function()
+Teleport:AddButton("Miners Hideout", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1278,7 +1304,7 @@ TeleportSection:NewButton("Miners Hideout", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Scorching Valley", "Teleport There", function()
+Teleport:AddButton("Scorching Valley", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1289,7 +1315,7 @@ TeleportSection:NewButton("Scorching Valley", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Cursed Cave", "Teleport There", function()
+Teleport:AddButton("Cursed Cave", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1300,9 +1326,9 @@ TeleportSection:NewButton("Cursed Cave", "Teleport There", function()
     end
 end)
 
-local TeleportSection = Teleport:NewSection("Rosewell Mines")
+Teleport:AddLabel("Rosewell Mines")
 
-TeleportSection:NewButton("Rosewell Mines", "Teleport There", function()
+Teleport:AddButton("Rosewell Mines", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1313,7 +1339,7 @@ TeleportSection:NewButton("Rosewell Mines", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Salt Cave", "Teleport There", function()
+Teleport:AddButton("Salt Cave", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1324,7 +1350,7 @@ TeleportSection:NewButton("Salt Cave", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Crystalized Abyss", "Teleport There", function()
+Teleport:AddButton("Crystalized Abyss", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1335,9 +1361,9 @@ TeleportSection:NewButton("Crystalized Abyss", "Teleport There", function()
     end
 end)
 
-local TeleportSection = Teleport:NewSection("Sakura")
+Teleport:AddLabel("Sakura")
 
-TeleportSection:NewButton("Wise Man", "Teleport There", function()
+Teleport:AddButton("Wise Man", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1348,7 +1374,7 @@ TeleportSection:NewButton("Wise Man", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Lunar Palace", "Teleport There", function()
+Teleport:AddButton("Lunar Palace", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1359,9 +1385,9 @@ TeleportSection:NewButton("Lunar Palace", "Teleport There", function()
     end
 end)
 
-local TeleportSection = Teleport:NewSection("Sakura Cave")
+Teleport:AddLabel("Sakura Cave")
 
-TeleportSection:NewButton("Spore Cave", "Teleport There", function()
+Teleport:AddButton("Spore Cave", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1372,7 +1398,7 @@ TeleportSection:NewButton("Spore Cave", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Spore Axe Pedestal", "Teleport There", function()
+Teleport:AddButton("Spore Axe Pedestal", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1383,7 +1409,7 @@ TeleportSection:NewButton("Spore Axe Pedestal", "Teleport There", function()
     end
 end)
 
-TeleportSection:NewButton("Odd River", "Teleport There", function()
+Teleport:AddButton("Odd River", function()
     local humanoid = game.Players.LocalPlayer.Character.Humanoid
     local seat = humanoid.SeatPart
     if seat and seat:IsA("VehicleSeat") then
@@ -1394,9 +1420,11 @@ TeleportSection:NewButton("Odd River", "Teleport There", function()
     end
 end)
 
-local TeleportSection = Teleport:NewSection("Extra Point For Quality Of Life")
+Teleport:AddLabel("Extra Point For Quality Of Life")
 
-TeleportSection:NewButton("Create Extra TP Point", "Makes Things Easier", function()
+local ExtraPointRow = Teleport:AddHorizontalAlignment()
+
+ExtraPointRow:AddButton("Create Extra TP Point", "Makes Things Easier", function()
     local waitforclick
     game.StarterGui:SetCore("SendNotification", {Title = "Waiting", Text = "Click Where You Want The Point", Duration = 4,})
     waitforclick = game.UserInputService.InputBegan:Connect(function(input, gameProcessed)
@@ -1438,18 +1466,17 @@ TeleportSection:NewButton("Create Extra TP Point", "Makes Things Easier", functi
     end)
 end)
 
-TeleportSection:NewButton("TP To Extra TP Point", "Makes Things Easier", function()
+ExtraPointRow:AddButton("TP To Extra TP Point", "Makes Things Easier", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = game.workspace.ExtraTpPoint.CFrame
 end)
 
-TeleportSection:NewButton("Delete Extra TP Point", "Makes Things Easier", function()
+ExtraPointRow:AddButton("Delete Extra TP Point", "Makes Things Easier", function()
     game.workspace.ExtraTpPoint:Destroy()
 end)
 
-local ESP = Window:NewTab("ESP")
-local ESPSection = ESP:NewSection("ESP Things")
+local ESP = Window:AddTab("ESP")
 
-ESPSection:NewToggle("Ore ESP", "See Ore Names", function(state)
+ESP:AddSwitch("Ore ESP", function(state)
     if state then
         ore = true
         for _, v in pairs(game.workspace.WorldSpawn.Ores:GetChildren()) do
@@ -1513,7 +1540,7 @@ ESPSection:NewToggle("Ore ESP", "See Ore Names", function(state)
     end
 end)
 
-ESPSection:NewToggle("Tree ESP", "See Tree Names", function(state)
+ESP:AddSwitch("Tree ESP", function(state)
     if state then
         tree = true
         for _, v in pairs(game.workspace.WorldSpawn.Trees:GetChildren()) do
@@ -1577,7 +1604,7 @@ ESPSection:NewToggle("Tree ESP", "See Tree Names", function(state)
     end
 end)
 
-ESPSection:NewToggle("Player ESP", "See Player Names", function(state)
+ESP:AddSwitch("Player ESP", function(state)
     if state then
         player = true
         for _, v in pairs(game.workspace.Live:GetChildren()) do
@@ -1643,7 +1670,7 @@ ESPSection:NewToggle("Player ESP", "See Player Names", function(state)
     end
 end)
 
-ESPSection:NewToggle("Sea Monster ESP", "See Sea Monster Names", function(state)
+ESP:AddSwitch("Sea Monster ESP", function(state)
     if state then
         sea = true
         for _, v in pairs(game.workspace.BigFish:GetChildren()) do
@@ -1703,7 +1730,7 @@ ESPSection:NewToggle("Sea Monster ESP", "See Sea Monster Names", function(state)
     end
 end)
 
-ESPSection:NewToggle("Fishing Hotspot ESP", "See Hotspots Names", function(state)
+ESP:AddSwitch("Fishing Hotspot ESP", function(state)
     if state then
         spot = true
         for _, v in pairs(game.workspace.MouseIgnore.FishHotspots:GetChildren()) do
@@ -1763,7 +1790,7 @@ ESPSection:NewToggle("Fishing Hotspot ESP", "See Hotspots Names", function(state
     end
 end)
 
-ESPSection:NewToggle("Oil Spot ESP", "See Oil Spots", function(state)
+ESP:AddSwitch("Oil Spot ESP", function(state)
     if state then
         oil = true
         while task.wait(0.1) do
@@ -1841,37 +1868,49 @@ ESPSection:NewToggle("Oil Spot ESP", "See Oil Spots", function(state)
     end
 end)
 
-local ESPCustom = Window:NewTab("ESP Customization")
-local ESPCustomSection = ESPCustom:NewSection("Change How ESP Looks")
+local ESPCustom = Window:AddTab("ESP Customization")
 
-ESPCustomSection:NewColorPicker("Ore Color", "Change Its Color", Color3.fromRGB(255,0,0), function(color)
+ESPCustom:AddLabel("Ore Color")
+
+ESPCustom:AddColorPicker(function(color)
     orecolor = color
 end)
 
-ESPCustomSection:NewColorPicker("Tree Color", "Change Its Color", Color3.fromRGB(0,0,255), function(color)
+ESPCustom:AddLabel("Tree Color")
+
+ESPCustom:AddColorPicker(function(color)
     treecolor = color
 end)
 
-ESPCustomSection:NewColorPicker("Player Color", "Change Its Color", Color3.fromRGB(0,255,0), function(color)
+ESPCustom:AddLabel("Player Color")
+
+ESPCustom:AddColorPicker(function(color)
     playercolor = color
 end)
 
-ESPCustomSection:NewColorPicker("Sea Creature Color", "Change Its Color", Color3.fromRGB(0,255,0), function(color)
+ESPCustom:AddLabel("Sea Creature Color")
+
+ESPCustom:AddColorPicker(function(color)
     seacolor = color
 end)
 
-ESPCustomSection:NewColorPicker("Fishing Hotspot Color", "Change Its Color", Color3.fromRGB(85,255,255), function(color)
+ESPCustom:AddLabel("Fishing Hotspot Color")
+
+ESPCustom:AddColorPicker(function(color)
     spotcolor = color
 end)
 
-ESPCustomSection:NewColorPicker("Oil Spot Color", "Change Its Color", Color3.fromRGB(85,255,255), function(color)
+ESPCustom:AddLabel("Oil Spot Color")
+
+ESPCustom:AddColorPicker(function(color)
     oilcolor = color
 end)
 
-local Mods = Window:NewTab("Machine Mods")
-local ModsSection = Mods:NewSection("Modify Your Machines So They Are Efficient")
+local Mods = Window:AddTab("Machine Mods")
 
-ModsSection:NewButton("Mod Polisher", "Easier To Polish Lots Of Stuff", function()
+Mods:AddLabel("Make Them More Efficient")
+
+Mods:AddButton("Mod Polisher", function()
     for _, v in pairs(game.workspace.Plots:GetDescendants()) do
         if v:IsA("Model") and v.Name == "Polisher" then
             local distance = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v:GetPivot().Position).Magnitude
@@ -1888,7 +1927,7 @@ ModsSection:NewButton("Mod Polisher", "Easier To Polish Lots Of Stuff", function
     end
 end)
 
-ModsSection:NewButton("Mod Sawmill", "Easier To Saw Lots Of Stuff", function()
+Mods:AddButton("Mod Sawmill", function()
     for _, v in pairs(game.workspace.Plots:GetDescendants()) do
         if v:IsA("Model") and string.find(string.lower(v.Name), "sawmill") then
             local distance = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v:GetPivot().Position).Magnitude
@@ -1907,7 +1946,7 @@ ModsSection:NewButton("Mod Sawmill", "Easier To Saw Lots Of Stuff", function()
     end
 end)
 
-ModsSection:NewButton("Mod Furnace", "Easier To Smelt Lots Of Stuff", function()
+Mods:AddButton("Mod Furnace", function()
     for _, v in pairs(game.workspace.Plots:GetDescendants()) do
         if v:IsA("Model") and string.find(string.lower(v.Name), "furnace") then
             local distance = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v:GetPivot().Position).Magnitude
@@ -1926,7 +1965,7 @@ ModsSection:NewButton("Mod Furnace", "Easier To Smelt Lots Of Stuff", function()
     end
 end)
 
-ModsSection:NewButton("Mod Packager", "Easier To Package Lots Of Stuff", function()
+Mods:AddButton("Mod Packager", function()
     for _, v in pairs(game.workspace.Plots:GetDescendants()) do
         if v:IsA("Model") and v.Name == "Packager" then
             local distance = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v:GetPivot().Position).Magnitude
@@ -1949,7 +1988,7 @@ ModsSection:NewButton("Mod Packager", "Easier To Package Lots Of Stuff", functio
     end
 end)
 
-ModsSection:NewButton("Mod Industrial Packager", "Easier To Package Lots Of Stuff", function()
+Mods:AddButton("Mod Industrial Packager", function()
     for _, v in pairs(game.workspace.Plots:GetDescendants()) do
         if v:IsA("Model") and v.Name == "Industrial Packager" then
             local distance = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v:GetPivot().Position).Magnitude
@@ -1970,7 +2009,7 @@ ModsSection:NewButton("Mod Industrial Packager", "Easier To Package Lots Of Stuf
     end
 end)
 
-ModsSection:NewButton("Mod Side Material Storage", "Easier To Hold Lots Of Stuff", function()
+Mods:AddButton("Mod Side Material Storage", function()
     for _, v in pairs(game.workspace.Plots:GetDescendants()) do
         if v:IsA("Model") and v.Name == "Side Material Storage" then
             local distance = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v:GetPivot().Position).Magnitude
@@ -1991,10 +2030,9 @@ ModsSection:NewButton("Mod Side Material Storage", "Easier To Hold Lots Of Stuff
     end
 end)
 
-local Visual = Window:NewTab("Visual")
-local VisualSection = Visual:NewSection("Helps See Better")
+local Visual = Window:AddTab("Visuals")
 
-VisualSection:NewToggle("FullBright", "Brighten The Game", function(state)
+Visual:AddSwitch("FullBright", function(state)
     if state then
         local lighting = game:GetService("Lighting")
         local properties = {ClockTime = 14, GlobalShadows = false, Ambient = Color3.fromRGB(255, 255, 255), Brightness = 5, OutdoorAmbient = Color3.fromRGB(255, 255, 255)}
@@ -2014,7 +2052,7 @@ VisualSection:NewToggle("FullBright", "Brighten The Game", function(state)
     end
 end)
 
-VisualSection:NewToggle("Show Current Time", "A Free Clock", function(state)
+Visual:AddSwitch("Show Current Time", function(state)
     if state then
         local gui = Instance.new("ScreenGui")
         gui.Name = "ShowTime"
@@ -2040,10 +2078,9 @@ VisualSection:NewToggle("Show Current Time", "A Free Clock", function(state)
     end
 end)
 
-local Misc = Window:NewTab("Miscellaneous")
-local MiscSection = Misc:NewSection("Extra Things That Are Helpful")
+local Misc = Window:AddTab("Miscellaneous")
 
-MiscSection:NewToggle("Toggle Crystalized Abyss Bridge", "Toggle If It Exists", function(state)
+Misc:AddSwitch("Toggle Crystalized Abyss Bridge", function(state)
     if state then
         workspace.Map.Structures.LightBridge.Bridge.Transparency = 0.5
         workspace.Map.Structures.LightBridge.Bridge.CanCollide = true
@@ -2053,7 +2090,7 @@ MiscSection:NewToggle("Toggle Crystalized Abyss Bridge", "Toggle If It Exists", 
     end
 end)
 
-MiscSection:NewToggle("Anti Crash", "Hopefully Prevent The Bug Of You Crashing", function(state)
+Misc:AddSwitch("Anti Crash", function(state)
     if state then
         onleave = game.Players.PlayerRemoving:Connect(function(player)
             game.StarterGui:SetCore("SendNotification", {Title = "Alert", Text = player.Name .. " Teleporting", Duration = 4,})
@@ -2077,7 +2114,7 @@ MiscSection:NewToggle("Anti Crash", "Hopefully Prevent The Bug Of You Crashing",
     end
 end)
 
-MiscSection:NewToggle("Anti AFK", "Wont Get Kicked After 20 Minutes", function(state)
+Misc:AddSwitch("Anti AFK", function(state)
     if state then
         antiafk = game.Players.LocalPlayer.Idled:Connect(function()
             game:GetService("VirtualInputManager"):SendKeyEvent(true, Enum.KeyCode.F13, false, game)
@@ -2088,7 +2125,7 @@ MiscSection:NewToggle("Anti AFK", "Wont Get Kicked After 20 Minutes", function(s
     end
 end)
 
-MiscSection:NewToggle("Anti Ragdoll", "Avoid Falling Over", function(state)
+Misc:AddSwitch("Anti Ragdoll", function(state)
     if state then
         game.Players.LocalPlayer.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
         game.Players.LocalPlayer.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
@@ -2103,40 +2140,20 @@ MiscSection:NewToggle("Anti Ragdoll", "Avoid Falling Over", function(state)
     end
 end)
 
-local MiscSection = Misc:NewSection("Removers")
+local Remove = Window:AddTab("Remover")
 
-MiscSection:NewButton("Remove Stone Cradle And Deadzone Walls", "Easily Move Out The Nightshade Or Weeping Soul", function()
+Remove:AddButton("Remove Stone Cradle And Deadzone Walls", function()
     game.workspace.Map.Novabay.Terrain.Model:Destroy()
 end)
 
-MiscSection:NewButton("Remove Sarcophagus Gate", "Easily Move In And Out", function()
+Remove:AddButton("Remove Sarcophagus Gate", function()
     game.workspace.Map.Structures.Checkpoint.Gate:Destroy()
 end)
 
-MiscSection:NewButton("Remove Meteor Crater", "Prevent Loss Of Stars", function()
+Remove:AddSwitch("Remove Meteor Crater", function(state)
     if game.workspace.Map:FindFirstChild("CraterSolar") then
         game.workspace.Map.CraterSolar:Destroy()
     elseif game.workspace.Map:FindFirstChild("CraterLunar") then
         game.workspace.Map.CraterLunar:Destroy()
     end
 end)
-
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
-end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
