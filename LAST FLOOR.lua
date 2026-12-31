@@ -1,492 +1,743 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
+
+local features = {
+    -- speed
+    speed = 16,
+    speedtoggle = false,
+    -- height
+    height = 0,
+    heighttoggle = false,
+    -- gagun
+    gaguntable = {},
+    gagun = false,
+    gagunconnect = nil,
+    -- bluebattery
+    bluebatterytable = {},
+    bluebattery = false,
+    bluebatteryconnect = nil,
+    -- yellowbattery
+    yellowbatterytable = {},
+    yellowbattery = false,
+    yellowbatteryconnect = nil,
+    -- entity
+    entitytable = {},
+    entity = false,
+    entityconnect = nil,
+    -- adrenaline
+    adrenalinetable = {},
+    adrenaline = false,
+    adrenalineconnect = nil,
+    -- bandage
+    bandagetable = {},
+    bandage = false,
+    bandageconnect = nil,
+    -- healthbottle
+    healthbottletable = {},
+    healthbottle = false,
+    healthbottleconnect = nil,
+    -- boltcutter
+    boltcuttertable = {},
+    boltcutter = false,
+    boltcutterconnect = nil,
+    -- hidingspot
+    hidingspottable = {},
+    hidingspot = false,
+    hidingspotconnect = nil,
+    -- bleak
+    bleaktable = {},
+    bleak = false,
+    bleakconnect = nil,
+    -- cubeevent
+    cubeeventtable = {},
+    cubeevent = false,
+    cubeeventconnect = nil,
+    -- eventelectricbox
+    eventelectricboxtable = {},
+    eventelectricbox = false,
+    eventelectricboxconnect = nil,
+    -- eventboltcutter
+    eventboltcuttertable = {},
+    eventboltcutter = false,
+    eventboltcutterconnect = nil,
+    -- showenergy
+    showenergy = false,
+    -- instantinteract
+    instantinteracttable = {},
+    instantinteract = false,
+    instantinteractconnect = nil,
+    -- disablebleak
+    disablebleaktable = {},
+    disablebleak = false,
+    disablebleakconnect = nil,
+    -- maximum
+    maximum = 1
+}
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "LAST FLOOR", Duration = 4,})
 
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Main Things")
-local MainSection = Main:NewSection("Be Careful With AutoFarm Features")
-local MainSection = Main:NewSection("Some Might Be Detected")
+local Window = library:AddWindow("Crystalline [LAST FLOOR]", ui_options)
 
-MainSection:NewSlider("WalkSpeed", "Set Speed", 50, 16, function(s)
-   game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
-end)
+local Main = Window:AddTab("Main")
 
-MainSection:NewSlider("HipHeight", "Set HipHeight", 5, 0, function(s)
-   game.Players.LocalPlayer.Character.Humanoid.HipHeight = s
-end)
+Main:AddSlider("WalkSpeed", function(s)
+    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
+    features.speed = s
+end, {min = 16, max = 50})
 
-MainSection:NewToggle("Loop Walkspeed", "Loop Speed", function(state)
+Main:AddSlider("HipHeight", function(s)
+    game.Players.LocalPlayer.Character.Humanoid.HipHeight = s
+    features.height = s
+end, {min = 0, max = 5})
+
+Main:AddSwitch("Loop Walkspeed", function(state)
     if state then
-        local a = game.Players.LocalPlayer.Character.Humanoid.WalkSpeed
-        i = true
-        while wait(0.5) do
-            if i == true then
-                game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = a
-            elseif i == false then
+        features.speedtoggle = true
+        while task.wait(0.1) do
+            if features.speedtoggle then
+                game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = features.speed
+            elseif features.speedtoggle == false then
                 break
             end
         end
     else
-        i = false
+        features.speedtoggle = false
         game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 16
     end
 end)
 
-MainSection:NewToggle("Loop HipHeight", "Loop HipHeight", function(state)
+Main:AddSwitch("Loop HipHeight", function(state)
     if state then
-        local a = game.Players.LocalPlayer.Character.Humanoid.HipHeight
-        i = true
-        while wait(0.5) do
-            if i == true then
-                game.Players.LocalPlayer.Character.Humanoid.HipHeight = a
-            elseif i == false then
+        features.heighttoggle = true
+        while task.wait(0.1) do
+            if features.heighttoggle then
+                game.Players.LocalPlayer.Character.Humanoid.HipHeight = features.height
+            elseif features.heighttoggle == false then
                 break
             end
         end
     else
-        i = false
+        features.heighttoggle = false
         game.Players.LocalPlayer.Character.Humanoid.HipHeight = 0
     end
 end)
 
-local ESP = Window:NewTab("ESP")
-local ESPSection = ESP:NewSection("See Things Through Walls")
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
 
-ESPSection:NewToggle("Gagun ESP", "See All Gaguns", function(state)
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
+end)
+
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
+end)
+
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
+
+local ESP = Window:AddTab("ESP")
+
+ESP:AddSwitch("Gagun ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "banka" then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.new(0, 1, 0)
-                            label.TextScaled = true
-                            label.Text = "Gagun"
-                            label.Parent = billboard
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
+        features.gagun = true
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "banka" then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+                table.insert(features.gaguntable, v)
+            end
+        end
+        features.gagunconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "banka" then
+                table.insert(features.gaguntable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.gagun then
+                xpcall(function()
+                    for i = #features.gaguntable, 1, -1 do
+                        local v = features.gaguntable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.gaguntable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
+
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.new(0, 1, 0)
+                                label.TextScaled = true
+                                label.Text = "Gagun"
+                                label.Parent = billboard
+                            end
+                        end
+                    end
+                end, function(err)
+                    warn("Gagun ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.gagun == false then
+                break
+            end
+        end
+    else
+        features.gagun = false
+        features.gagunconnect:Disconnect()
+        features.gaguntable = {}
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "banka" and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
             end
         end
     end
 end)
 
-ESPSection:NewToggle("Blue Battery(x1 energy) ESP", "See All Batteries", function(state)
+ESP:AddSwitch("Blue Battery(x1 energy) ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "battery_pick" then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.new(0, 0, 1)
-                            label.TextScaled = true
-                            label.Text = "Battery"
-                            label.Parent = billboard
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
+        features.bluebattery = true
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "battery_pick" then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+                table.insert(features.bluebatterytable, v)
+            end
+        end
+        features.bluebatteryconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "battery_pick" then
+                table.insert(features.bluebatterytable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.bluebattery then
+                xpcall(function()
+                    for i = #features.bluebatterytable, 1, -1 do
+                        local v = features.bluebatterytable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.bluebatterytable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
+
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.new(0, 0, 1)
+                                label.TextScaled = true
+                                label.Text = "Battery"
+                                label.Parent = billboard
+                            end
+                        end
+                    end
+                end, function(err)
+                    warn("Blue Battery ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.bluebattery == false then
+                break
+            end
+        end
+    else
+        features.bluebattery = false
+        features.bluebatteryconnect:Disconnect()
+        features.bluebatterytable = {}
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "battery_pick" and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
             end
         end
     end
 end)
 
-ESPSection:NewToggle("Yellow Battery(x2 energy) ESP", "See All Batteries", function(state)
+ESP:AddSwitch("Yellow Battery(x2 energy) ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "batteryX2_pick" then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.new(0, 0, 1)
-                            label.TextScaled = true
-                            label.Text = "Batteryx2"
-                            label.Parent = billboard
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
+        features.yellowbattery = true
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "batteryX2_pick" then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+                table.insert(features.yellowbatterytable, v)
+            end
+        end
+        features.yellowbatteryconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "batteryX2_pick" then
+                table.insert(features.yellowbatterytable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.yellowbattery then
+                xpcall(function()
+                    for i = #features.yellowbatterytable, 1, -1 do
+                        local v = features.yellowbatterytable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.yellowbatterytable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
+
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.new(0, 0, 1)
+                                label.TextScaled = true
+                                label.Text = "Batteryx2"
+                                label.Parent = billboard
+                            end
+                        end
+                    end
+                end, function(err)
+                    warn("Yellow Battery ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.yellowbattery == false then
+                break
+            end
+        end
+    else
+        features.yellowbattery = false
+        features.yellowbatteryconnect:Disconnect()
+        features.yellowbatterytable = {}
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "batteryX2_pick" and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
             end
         end
     end
 end)
 
-ESPSection:NewToggle("Entity ESP", "See All Entities", function(state)
+ESP:AddSwitch("Entity ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "stul" or v.Name == "korobkaSDEK" or v.Name == "KOLESO" or v.Name == "nout" or v.Name == "dush" or v.Name == "minanozhka" or v.Name == "mob" or v.Name == "samolet" then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.new(1, 0, 0)
-                            label.TextScaled = true
-                            label.Text = "Entity"
-                            label.Parent = billboard
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
+        features.entity = true
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "stul" or v.Name == "korobkaSDEK" or v.Name == "KOLESO" or v.Name == "nout" or v.Name == "dush" or v.Name == "minanozhka" or v.Name == "mob" or v.Name == "samolet" then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+                table.insert(features.entitytable, v)
+            end
+        end
+        features.entityconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "stul" or v.Name == "korobkaSDEK" or v.Name == "KOLESO" or v.Name == "nout" or v.Name == "dush" or v.Name == "minanozhka" or v.Name == "mob" or v.Name == "samolet" then
+                table.insert(features.entitytable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.entity then
+                xpcall(function()
+                    for i = #features.entitytable, 1, -1 do
+                        local v = features.entitytable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.entitytable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
+
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.new(1, 0, 0)
+                                label.TextScaled = true
+                                label.Text = "Entity"
+                                label.Parent = billboard
+                            end
+                        end
+                    end
+                end, function(err)
+                    warn("Entity ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.entity == false then
+                break
+            end
+        end
+    else
+        features.entity = false
+        features.entityconnect:Disconnect()
+        features.entitytable = {}
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if (v.Name == "stul" or v.Name == "korobkaSDEK" or v.Name == "KOLESO" or v.Name == "nout" or v.Name == "dush" or v.Name == "minanozhka" or v.Name == "mob" or v.Name == "samolet") and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
             end
         end
     end
 end)
 
-ESPSection:NewToggle("Adrenaline ESP", "See All Adrenaline", function(state)
+ESP:AddSwitch("Adrenaline ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "adrenaline_pick" then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.fromRGB(255, 100, 0)
-                            label.TextScaled = true
-                            label.Text = "Adrenaline"
-                            label.Parent = billboard
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
+        features.adrenaline = true
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "adrenaline_pick" then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+                table.insert(features.adrenalinetable, v)
+            end
+        end
+        features.adrenalineconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "adrenaline_pick" then
+                table.insert(features.adrenalinetable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.adrenaline then
+                xpcall(function()
+                    for i = #features.adrenalinetable, 1, -1 do
+                        local v = features.adrenalinetable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.adrenalinetable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
+
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.fromRGB(255, 100, 0)
+                                label.TextScaled = true
+                                label.Text = "Adrenaline"
+                                label.Parent = billboard
+                            end
+                        end
+                    end
+                end, function(err)
+                    warn("Adrenaline ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.adrenaline == false then
+                break
+            end
+        end
+    else
+        features.adrenaline = false
+        features.adrenalineconnect:Disconnect()
+        features.adrenalinetable = {}
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "adrenaline_pick" and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
             end
         end
     end
 end)
 
-ESPSection:NewToggle("Bandage ESP", "See All Bandages", function(state)
+ESP:AddSwitch("Bandage ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "bandage_pick" then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.fromRGB(255, 100, 0)
-                            label.TextScaled = true
-                            label.Text = "Bandage"
-                            label.Parent = billboard
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
+        features.bandage = true
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "bandage_pick" then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+                table.insert(features.bandagetable, v)
+            end
+        end
+        features.bandageconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "bandage_pick" then
+                table.insert(features.bandagetable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.bandage then
+                xpcall(function()
+                    for i = #features.bandagetable, 1, -1 do
+                        local v = features.bandagetable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.bandagetable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
+
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.fromRGB(255, 100, 0)
+                                label.TextScaled = true
+                                label.Text = "Bandage"
+                                label.Parent = billboard
+                            end
+                        end
+                    end
+                end, function(err)
+                    warn("Bandage ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.bandage == false then
+                break
+            end
+        end
+    else
+        features.bandage = false
+        features.bandageconnect:Disconnect()
+        features.bandagetable = {}
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "bandage_pick" and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
             end
         end
     end
 end)
 
-ESPSection:NewToggle("Health Bottle ESP", "See All Health Bottles", function(state)
+ESP:AddSwitch("Health Bottle ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "healthbottle_pick" then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.fromRGB(255, 100, 0)
-                            label.TextScaled = true
-                            label.Text = "Health Bottle"
-                            label.Parent = billboard
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
+        features.healthbottle = true
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "healthbottle_pick" then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+                table.insert(features.healthbottletable, v)
+            end
+        end
+        features.healthbottleconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "healthbottle_pick" then
+                table.insert(features.healthbottletable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.healthbottle then
+                xpcall(function()
+                    for i = #features.healthbottletable, 1, -1 do
+                        local v = features.healthbottletable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.healthbottletable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
+
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.fromRGB(255, 100, 0)
+                                label.TextScaled = true
+                                label.Text = "Health Bottle"
+                                label.Parent = billboard
+                            end
+                        end
+                    end
+                end, function(err)
+                    warn("Health Bottle ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.healthbottle == false then
+                break
+            end
+        end
+    else
+        features.healthbottle = false
+        features.healthbottleconnect:Disconnect()
+        features.healthbottletable = {}
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "healthbottle_pick" and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
             end
         end
     end
 end)
 
-ESPSection:NewToggle("Bolt Cutter ESP", "See All Bolt Cutters", function(state)
+ESP:AddSwitch("Bolt Cutter ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "kusachki_pik" then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.fromRGB(255, 255, 0)
-                            label.TextScaled = true
-                            label.Text = "Bolt Cutter"
-                            label.Parent = billboard
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
+        features.boltcutter = true
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "kusachki_pik" then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+                table.insert(features.boltcuttertable, v)
             end
         end
-    end
-end)
+        features.boltcutterconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "kusachki_pik" then
+                table.insert(features.boltcuttertable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.boltcutter then
+                xpcall(function()
+                    for i = #features.boltcuttertable, 1, -1 do
+                        local v = features.boltcuttertable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.boltcuttertable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
 
-ESPSection:NewToggle("Hiding Spot ESP", "See All Hiding Spots", function(state)
-    if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "shkaf" and v:FindFirstChild("shkaf") then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.fromRGB(0, 255, 255)
-                            label.TextScaled = true
-                            label.Text = "Hiding Spot"
-                            label.Parent = billboard
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.fromRGB(255, 255, 0)
+                                label.TextScaled = true
+                                label.Text = "Bolt Cutter"
+                                label.Parent = billboard
+                            end
                         end
                     end
-                    if v.Name == "musor" and v:FindFirstChild("musor") then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.fromRGB(0, 255, 255)
-                            label.TextScaled = true
-                            label.Text = "Hiding Spot"
-                            label.Parent = billboard
-                        end
-                    end
-                end
-            elseif i == false then
+                end, function(err)
+                    warn("Bolt Cutter ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.boltcutter == false then
                 break
             end
         end
     else
-        i = false
+        features.boltcutter = false
+        features.boltcutterconnect:Disconnect()
+        features.boltcuttertable = {}
         for _, v in pairs(game.workspace:GetDescendants()) do
-            if v.Name == "shkaf" or v.Name == "musor" then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+            if v.Name == "kusachki_pik" and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
             end
         end
     end
 end)
 
-ESPSection:NewToggle("Bleak Trigger Point ESP", "See All Bleak Triggers", function(state)
+ESP:AddSwitch("Hiding Spot ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "TRAHATEL" and v:FindFirstChild("TouchInterest") then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
+        features.hidingspot = true
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if (v.Name == "shkaf" and v:FindFirstChild("shkaf")) or (v.Name == "musor" and v:FindFirstChild("musor")) then
+                table.insert(features.hidingspottable, v)
+            end
+        end
+        features.hidingspotconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if (v.Name == "shkaf" and v:FindFirstChild("shkaf")) or (v.Name == "musor" and v:FindFirstChild("musor")) then
+                table.insert(features.hidingspottable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.hidingspot then
+                xpcall(function()
+                    for i = #features.hidingspottable, 1, -1 do
+                        local v = features.hidingspottable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.hidingspottable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
 
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.fromRGB(255, 0, 0)
-                            label.TextScaled = false
-                            label.Text = "Bleak Trigger"
-                            label.Parent = billboard
-                            v.Transparency = 0.5
-                            v.Color = Color3.fromRGB(255, 0, 0)
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.fromRGB(0, 255, 255)
+                                label.TextScaled = true
+                                label.Text = "Hiding Spot"
+                                label.Parent = billboard
+                            end
                         end
                     end
-                end
-            elseif i == false then
+                end, function(err)
+                    warn("Hiding Spot ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.hidingspot == false then
                 break
             end
         end
     else
-        i = false
+        features.hidingspot = false
+        features.hidingspotconnect:Disconnect()
+        features.hidingspottable = {}
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if (v.Name == "shkaf" or v.Name == "musor") and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
+            end
+        end
+    end
+end)
+
+ESP:AddSwitch("Bleak Trigger Point ESP", function(state)
+    if state then
+        features.bleak = true
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "TRAHATEL" and v:FindFirstChild("TouchInterest") then
+                table.insert(features.bleaktable, v)
+            end
+        end
+        features.bleakconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "TRAHATEL" and v:FindFirstChild("TouchInterest") then
+                table.insert(features.bleaktable, v)
+            elseif v.Name == "TouchInterest" and v.Parent and v.Parent.Name == "TRAHATEL" then
+                table.insert(features.bleaktable, v.Parent)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.bleak then
+                xpcall(function()
+                    for i = #features.bleaktable, 1, -1 do
+                        local v = features.bleaktable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.bleaktable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
+
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.fromRGB(255, 0, 0)
+                                label.TextScaled = false
+                                label.Text = "Bleak Trigger"
+                                label.Parent = billboard
+
+                                v.Transparency = 0.5
+                                v.Color = Color3.fromRGB(255, 0, 0)
+                            end
+                        end
+                    end
+                end, function(err)
+                    warn("Bleak ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.bleak == false then
+                break
+            end
+        end
+    else
+        features.bleak = false
+        features.bleakconnect:Disconnect()
+        features.bleaktable = {}
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "TRAHATEL" then
-                if v and v:FindFirstChild("ESPBillboard") then
+                if v:FindFirstChild("ESPBillboard") then
                     v.ESPBillboard:Destroy()
                     v.Transparency = 1
                     v.Color = Color3.fromRGB(163, 162, 165)
@@ -496,136 +747,197 @@ ESPSection:NewToggle("Bleak Trigger Point ESP", "See All Bleak Triggers", functi
     end
 end)
 
-ESPSection:NewToggle("Floor 20 Event Cube ESP", "See All Cubes", function(state)
+ESP:AddSwitch("Floor 20 Event Cube ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "cube" and v.spawned.Value == true then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
+        features.cubeevent = true
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "cube" and v:FindFirstChild("spawned") and v.spawned.Value == true then
+                table.insert(features.cubeeventtable, v)
+            end
+        end
+        features.cubeeventconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "cube" and v:FindFirstChild("spawned") and v.spawned.Value == true then
+                table.insert(features.cubeeventtable, v)
+            elseif v.Name == "spawned" and v.Parent and v.Parent.Name == "cube" and v.Value == true then
+                table.insert(features.cubeeventtable, v.Parent)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.cubeevent then
+                xpcall(function()
+                    for i = #features.cubeeventtable, 1, -1 do
+                        local v = features.cubeeventtable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.cubeeventtable, i)
+                        else
+                            if v:FindFirstChild("spawned") and v.spawned.Value == true then
+                                if not v:FindFirstChild("ESPBillboard") then
+                                    local billboard = Instance.new("BillboardGui")
+                                    billboard.Name = "ESPBillboard"
+                                    billboard.Size = UDim2.new(0, 50, 0, 50)
+                                    billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                    billboard.AlwaysOnTop = true
+                                    billboard.Parent = v
 
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.fromRGB(255, 255, 0)
-                            label.TextScaled = true
-                            label.Text = "Cube"
-                            label.Parent = billboard
+                                    local label = Instance.new("TextLabel")
+                                    label.Size = UDim2.new(1, 0, 0.25, 0)
+                                    label.Position = UDim2.new(0, 0, 0, 0)
+                                    label.BackgroundTransparency = 1
+                                    label.TextColor3 = Color3.fromRGB(255, 255, 0)
+                                    label.TextScaled = true
+                                    label.Text = "Cube"
+                                    label.Parent = billboard
+                                end
+                            elseif v:FindFirstChild("ESPBillboard") then
+                                v.ESPBillboard:Destroy()
+                            end
                         end
                     end
-                end
-            elseif i == false then
+                end, function(err)
+                    warn("Cube ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.cubeevent == false then
                 break
             end
         end
     else
-        i = false
+        features.cubeevent = false
+        features.cubeeventconnect:Disconnect()
+        features.cubeeventtable = {}
         for _, v in pairs(game.workspace:GetDescendants()) do
-            if v.Name == "cube" and v.spawned.Value == true then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+            if v.Name == "cube" and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
             end
         end
     end
 end)
 
-ESPSection:NewToggle("Floor 35 Event Electric Box ESP", "See All Electric Boxes", function(state)
+ESP:AddSwitch("Floor 35 Event Electric Box ESP", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "hahatunchik" and v:FindFirstChild("Par") then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.fromRGB(255, 255, 0)
-                            label.TextScaled = true
-                            label.Text = "Electric Box"
-                            label.Parent = billboard
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
+        features.eventelectricbox = true
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "hahatunchik" and v:FindFirstChild("Par") then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+                table.insert(features.eventelectricboxtable, v)
             end
         end
-    end
-end)
+        features.eventelectricboxconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "hahatunchik" and v:FindFirstChild("Par") then
+                table.insert(features.eventelectricboxtable, v)
+            elseif v.Name == "Par" and v.Parent and v.Parent.Name == "hahatunchik" then
+                table.insert(features.eventelectricboxtable, v.Parent)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.eventelectricbox then
+                xpcall(function()
+                    for i = #features.eventelectricboxtable, 1, -1 do
+                        local v = features.eventelectricboxtable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.eventelectricboxtable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
 
-ESPSection:NewToggle("Floor 35 Event Bolt Cutter ESP", "See All Event Bolt Cutters", function(state)
-    if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "kusachkiv2_pik" then
-                        if v and not v:FindFirstChild("ESPBillboard") then
-                            local billboard = Instance.new("BillboardGui")
-                            billboard.Name = "ESPBillboard"
-                            billboard.Size = UDim2.new(0, 50, 0, 50)
-                            billboard.StudsOffset = Vector3.new(0, 0, 0)
-                            billboard.AlwaysOnTop = true
-                            billboard.Parent = v
-
-                            local label = Instance.new("TextLabel")
-                            label.Size = UDim2.new(1, 0, 0.25, 0)
-                            label.Position = UDim2.new(0, 0, 0, 0)
-                            label.BackgroundTransparency = 1
-                            label.TextColor3 = Color3.fromRGB(255, 255, 0)
-                            label.TextScaled = true
-                            label.Text = "Bolt Cutter"
-                            label.Parent = billboard
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.fromRGB(255, 255, 0)
+                                label.TextScaled = true
+                                label.Text = "Electric Box"
+                                label.Parent = billboard
+                            end
                         end
                     end
-                end
-            elseif i == false then
+                end, function(err)
+                    warn("Electric Box ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.eventelectricbox == false then
                 break
             end
         end
     else
-        i = false
+        features.eventelectricbox = false
+        features.eventelectricboxconnect:Disconnect()
+        features.eventelectricboxtable = {}
         for _, v in pairs(game.workspace:GetDescendants()) do
-            if v.Name == "kusachkiv2_pik" then
-                if v and v:FindFirstChild("ESPBillboard") then
-                    v.ESPBillboard:Destroy()
-                end
+            if v.Name == "hahatunchik" and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
             end
         end
     end
 end)
 
-local Visual = Window:NewTab("Visuals")
-local VisualSection = Visual:NewSection("Clean The Screen")
+ESP:AddSwitch("Floor 35 Event Bolt Cutter ESP", function(state)
+    if state then
+        features.eventboltcutter = true
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "kusachkiv2_pik" then
+                table.insert(features.eventboltcuttertable, v)
+            end
+        end
+        features.eventboltcutterconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "kusachkiv2_pik" then
+                table.insert(features.eventboltcuttertable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.eventboltcutter then
+                xpcall(function()
+                    for i = #features.eventboltcuttertable, 1, -1 do
+                        local v = features.eventboltcuttertable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.eventboltcuttertable, i)
+                        else
+                            if not v:FindFirstChild("ESPBillboard") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "ESPBillboard"
+                                billboard.Size = UDim2.new(0, 50, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 0, 0)
+                                billboard.AlwaysOnTop = true
+                                billboard.Parent = v
 
-VisualSection:NewToggle("Disable Fog", "No Fog", function(state)
+                                local label = Instance.new("TextLabel")
+                                label.Size = UDim2.new(1, 0, 0.25, 0)
+                                label.Position = UDim2.new(0, 0, 0, 0)
+                                label.BackgroundTransparency = 1
+                                label.TextColor3 = Color3.fromRGB(255, 255, 0)
+                                label.TextScaled = true
+                                label.Text = "Bolt Cutter"
+                                label.Parent = billboard
+                            end
+                        end
+                    end
+                end, function(err)
+                    warn("Event Bolt Cutter ESP Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.eventboltcutter == false then
+                break
+            end
+        end
+    else
+        features.eventboltcutter = false
+        features.eventboltcutterconnect:Disconnect()
+        features.eventboltcuttertable = {}
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "kusachkiv2_pik" and v:FindFirstChild("ESPBillboard") then
+                v.ESPBillboard:Destroy()
+            end
+        end
+    end
+end)
+
+local Visual = Window:AddTab("Visual")
+
+Visual:AddSwitch("No Fog", function(state)
     if state then
         local lighting = game:GetService("Lighting")
         lighting.FogEnd = 100000
@@ -635,7 +947,7 @@ VisualSection:NewToggle("Disable Fog", "No Fog", function(state)
     end
 end)
 
-VisualSection:NewToggle("FullBright", "Toggle Brightness", function(state)
+Visual:AddSwitch("FullBright", function(state)
     if state then
         local lighting = game:GetService("Lighting")
         lighting.GlobalShadows = false
@@ -651,14 +963,15 @@ VisualSection:NewToggle("FullBright", "Toggle Brightness", function(state)
     end
 end)
 
-local Extra = Window:NewTab("Extra")
-local ExtraSection = Extra:NewSection("Every 55 A Light Bar Goes Down")
-local ExtraSection = Extra:NewSection("Batteries Refill 35 Energy")
-local ExtraSection = Extra:NewSection("Max Energy Is 220")
+local Extra = Window:AddTab("Extra")
 
-ExtraSection:NewToggle("See Remaining Energy", "A Bar Showing Your Energy", function(state)
+Extra:AddLabel("Every Light Bar Is Worth 55 Energy")
+Extra:AddLabel("A Normal Battery Charges 35 Energy")
+Extra:AddLabel("The Energy Max Is 220 Energy")
+
+Extra:AddSwitch("See Remaining Energy", function(state)
     if state then
-        i = true
+        features.showenergy = true
         local energy = game:GetService("ReplicatedStorage").EnergyTimer
         local player = game.Players.LocalPlayer
         local screenGui = Instance.new("ScreenGui")
@@ -688,70 +1001,101 @@ ExtraSection:NewToggle("See Remaining Energy", "A Bar Showing Your Energy", func
         stroke.Color = Color3.fromRGB(60, 60, 60)
         stroke.Thickness = 1
         stroke.Parent = label
-        while wait(1) do
-            if i == true then
+        while task.wait(0.1) do
+            if features.showenergy then
                 label.Text = "Energy: " .. tostring(energy.Value)
-            elseif i == false then
+            elseif features.showenergy == false then
                 break
             end
         end
     else
-        i = false
+        features.showenergy = false
         if game.Players.LocalPlayer.PlayerGui:FindFirstChild("TopCenterLabel") then
             game.Players.LocalPlayer.PlayerGui.TopCenterLabel:Destroy()
         end
     end
 end)
 
-ExtraSection:NewToggle("Instant Interaction", "Remove Delays", function(state)
+Extra:AddSwitch("Instant Interaction", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "ProximityPrompt" then
-                        if v.HoldDuration ~= 0 then
+        features.instantinteract = true
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v:IsA("ProximityPrompt") then
+                table.insert(features.instantinteracttable, v)
+            end
+        end
+        features.instantinteractconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v:IsA("ProximityPrompt") then
+                table.insert(features.instantinteracttable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.instantinteract then
+                xpcall(function()
+                    for i = #features.instantinteracttable, 1, -1 do
+                        local v = features.instantinteracttable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.instantinteracttable, i)
+                        else
                             v.HoldDuration = 0
                         end
                     end
-                end
-            elseif i == false then
+                end, function(err)
+                    warn("Instant Interact Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.instantinteract == false then
                 break
             end
         end
     else
-        i = false
-        for _, v in pairs(game.workspace:GetDescendants()) do
-            if v.Name == "ProximityPrompt" then
-                if v.HoldDuration == 0 then
-                    v.HoldDuration = 2
-                end
-            end
-        end
+        features.instantinteract = false
+        features.instantinteractconnect:Disconnect()
+        features.instantinteracttable = {}
     end
 end)
 
-ExtraSection:NewToggle("Disable Bleak Triggers", "Can't Activate Him", function(state)
+Extra:AddSwitch("Disable Bleak Triggers", function(state)
     if state then
-        i = true
-        while wait(1) do
-            if i == true then
-                for _, v in pairs(game.workspace:GetDescendants()) do
-                    if v.Name == "TRAHATEL" and v:FindFirstChild("TouchInterest") then
-                        if v and v.CanTouch == true then
-                            v.CanTouch = false
+        features.disablebleak = true
+        for _, v in pairs(game.workspace:GetDescendants()) do
+            if v.Name == "TRAHATEL" then
+                table.insert(features.disablebleaktable, v)
+            end
+        end
+        features.disablebleakconnect = game.workspace.DescendantAdded:Connect(function(v)
+            if v.Name == "TRAHATEL" then
+                table.insert(features.disablebleaktable, v)
+            end
+        end)
+        while task.wait(0.1) do
+            if features.disablebleak then
+                xpcall(function()
+                    for i = #features.disablebleaktable, 1, -1 do
+                        local v = features.disablebleaktable[i]
+                        if not v or not v.Parent then
+                            table.remove(features.disablebleaktable, i)
+                        else
+                            if v:FindFirstChild("TouchInterest") and v.CanTouch == true then
+                                v.CanTouch = false
+                            end
                         end
                     end
-                end
-            elseif i == false then
+                end, function(err)
+                    warn("Disable Bleak Error")
+                    warn(debug.traceback(err))
+                end)
+            elseif features.disablebleak == false then
                 break
             end
         end
     else
-        i = false
+        features.disablebleak = false
+        features.disablebleakconnect:Disconnect()
+        features.disablebleaktable = {}
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v.Name == "TRAHATEL" and v:FindFirstChild("TouchInterest") then
-                if v and v.CanTouch == false then
+                if v.CanTouch == false then
                     v.CanTouch = true
                 end
             end
@@ -759,7 +1103,7 @@ ExtraSection:NewToggle("Disable Bleak Triggers", "Can't Activate Him", function(
     end
 end)
 
-ExtraSection:NewButton("Club Count", "Total Clubs", function()
+Extra:AddButton("Club Count", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -801,10 +1145,9 @@ ExtraSection:NewButton("Club Count", "Total Clubs", function()
     screenGui:Destroy()
 end)
 
-local Event = Window:NewTab("Events")
-local EventSection = Event:NewSection("Stuff About Events")
+local Event = Window:AddTab("Event")
 
-EventSection:NewButton("Skip Foor 10 Event", "Skip It", function()
+Event:AddButton("Skip Floor 10 Event", function()
     for _, v in pairs(game.workspace:GetDescendants()) do
         if v.Name == "floor_10" then
             game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.event.lestnica.schetok.sf.CFrame
@@ -812,7 +1155,7 @@ EventSection:NewButton("Skip Foor 10 Event", "Skip It", function()
     end
 end)
 
-EventSection:NewButton("Skip Foor 20 Event", "Skip It", function()
+Event:AddButton("Skip Floor 20 Event", function()
     for _, v in pairs(game.workspace:GetDescendants()) do
         if v.Name == "floor_20" then
             game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.event:FindFirstChild("lestnica chb 1").schetok.sf.CFrame
@@ -820,7 +1163,7 @@ EventSection:NewButton("Skip Foor 20 Event", "Skip It", function()
     end
 end)
 
-EventSection:NewButton("Skip Foor 35 Event", "Skip It", function()
+Event:AddButton("Skip Floor 35 Event", function()
     for _, v in pairs(game.workspace:GetDescendants()) do
         if v.Name == "floor_35" then
             game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.event.lestnica.schetok.sf.CFrame
@@ -828,7 +1171,7 @@ EventSection:NewButton("Skip Foor 35 Event", "Skip It", function()
     end
 end)
 
-EventSection:NewButton("Tp To Train Floor 50 Event", "Get Ahead", function()
+Event:AddButton("Tp To Train Floor 50 Event", function()
     for _, v in pairs(game.workspace:GetDescendants()) do
         if v.Name == "floor_50" then
             game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.event.kpkpk.Graffiti.CFrame
@@ -836,10 +1179,9 @@ EventSection:NewButton("Tp To Train Floor 50 Event", "Get Ahead", function()
     end
 end)
 
-local Troll = Window:NewTab("Troll")
-local TrollSection = Troll:NewSection("Troll People")
+local Troll = Window:AddTab("Troll")
 
-TrollSection:NewButton("Teleport Existing Bleak Trigger To You", "Cause It To Activate Bleak", function()
+Troll:AddButton("Teleport Existing Bleak Trigger To You", function()
     for _, v in pairs(game.workspace:GetDescendants()) do
         if v.Name == "TRAHATEL" and v:FindFirstChild("TouchInterest") then
             v.CFrame = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame
@@ -847,10 +1189,11 @@ TrollSection:NewButton("Teleport Existing Bleak Trigger To You", "Cause It To Ac
     end
 end)
 
-local Optimize = Window:NewTab("Optimization")
-local OptimizeSection = Optimize:NewSection("MUST PASS THE EVENT OR THE GAME BREAKS")
+local Optimize = Window:AddTab("Optimization")
 
-OptimizeSection:NewButton("Delete Floors 1-10", "Remove Them", function()
+Optimize:AddLabel("Make Sure You Are Past The Event Room For Those Floors")
+
+Optimize:AddButton("Delete Floors 1-10", function()
     for _, v in pairs(game.workspace:GetChildren()) do
         if v.Name == "floor_1" or v.Name == "floor_2" or v.Name == "floor_3" or v.Name == "floor_4" or v.Name == "floor_5" or v.Name == "floor_6" or v.Name == "floor_7" or v.Name == "floor_8" or v.Name == "floor_9" or v.Name == "floor_10" then
             v:Destroy()
@@ -858,7 +1201,7 @@ OptimizeSection:NewButton("Delete Floors 1-10", "Remove Them", function()
     end
 end)
 
-OptimizeSection:NewButton("Delete Floors 11-20", "Remove Them", function()
+Optimize:AddButton("Delete Floors 11-20", function()
     for _, v in pairs(game.workspace:GetChildren()) do
         if v.Name == "floor_11" or v.Name == "floor_12" or v.Name == "floor_13" or v.Name == "floor_14" or v.Name == "floor_15" or v.Name == "floor_16" or v.Name == "floor_17" or v.Name == "floor_18" or v.Name == "floor_19" or v.Name == "floor_20" then
             v:Destroy()
@@ -866,7 +1209,7 @@ OptimizeSection:NewButton("Delete Floors 11-20", "Remove Them", function()
     end
 end)
 
-OptimizeSection:NewButton("Delete Floors 21-34", "Remove Them", function()
+Optimize:AddButton("Delete Floors 21-34", function()
     for _, v in pairs(game.workspace:GetChildren()) do
         if v.Name == "floor_21" or v.Name == "floor_22" or v.Name == "floor_23" or v.Name == "floor_24" or v.Name == "floor_25" or v.Name == "floor_26" or v.Name == "floor_27" or v.Name == "floor_28" or v.Name == "floor_29" or v.Name == "floor_30" or v.Name == "floor_31" or v.Name == "floor_32" or v.Name == "floor_33" or v.Name == "floor_34" then
             v:Destroy()
@@ -874,1452 +1217,227 @@ OptimizeSection:NewButton("Delete Floors 21-34", "Remove Them", function()
     end
 end)
 
-local Auto = Window:NewTab("AutoFarm")
-local AutoSection = Auto:NewSection("Highly Recommended to Disable Bleak Triggers")
-local AutoSection = Auto:NewSection("Auto Go Door 50 And 49 Click Multiple Times (4-5)")
+local Auto = Window:AddTab("AutoFarm")
 
-AutoSection:NewButton("Auto Go Door 50", "Fastest Method", function()
-    local VirtualInputManager = game:GetService("VirtualInputManager")
-    local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
-    local player = game.Players.LocalPlayer
-    local screenGui = Instance.new("ScreenGui")
-    screenGui.Name = "AutoTopCenterLabel"
-    screenGui.ResetOnSpawn = false
-    screenGui.Parent = player:WaitForChild("PlayerGui")
+Auto:AddButton("Auto Go Door 50", function()
+    local Players = game:GetService("Players")
+    local player = Players.LocalPlayer
+    local workspace = game:GetService("Workspace")
 
-    local label = Instance.new("TextLabel")
-    label.Name = "InfoLabel"
-    label.Size = UDim2.new(0, 260, 0, 40)
-    label.AnchorPoint = Vector2.new(0.5, 0)
-    label.Position = UDim2.new(0.5, 0, 0, 10)
-    label.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-    label.BackgroundTransparency = 0.1
-    label.TextColor3 = Color3.fromRGB(255, 255, 255)
-    label.TextScaled = true
-    label.Font = Enum.Font.GothamBold
-    label.Text = "Unknown"
-    label.TextXAlignment = Enum.TextXAlignment.Center
-    label.Parent = screenGui
+    -- These are the floor numbers present in your original script.
+    -- I kept the gaps (10, 11, 20, 21, etc.) exactly as they were.
+    local floorNumbers = {
+        3, 4, 5, 6, 7, 8, 9,
+        12, 13, 14, 15, 16, 17, 18, 19,
+        22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
+        37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49
+    }
 
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 6)
-    corner.Parent = label
+    local FLOOR_TIMEOUT = 20
+    local OBJECT_TIMEOUT = 0.1
+    local POLL_INTERVAL = 0.1
 
-    local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(60, 60, 60)
-    stroke.Thickness = 1
-    stroke.Parent = label
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_3" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
+    local function waitForChild(parent, childName, timeout)
+        if not parent then
+            return nil
+        end
+
+        local started = os.clock()
+        repeat
+            local child = parent:FindFirstChild(childName)
+            if child then
+                return child
+            end
+            task.wait(POLL_INTERVAL)
+        until os.clock() - started >= timeout
+
+        return nil
+    end
+
+    -- Waits for an object anywhere below a parent, not just a direct child.
+    local function waitForDescendant(parent, objectName, timeout)
+        if not parent then
+            return nil
+        end
+
+        local started = os.clock()
+        repeat
+            local object = parent:FindFirstChild(objectName, true)
+            if object then
+                return object
+            end
+            task.wait(POLL_INTERVAL)
+        until os.clock() - started >= timeout
+
+        return nil
+    end
+
+    local function getRootPart()
+        local character = player.Character or player.CharacterAdded:Wait()
+        local root = waitForChild(character, "HumanoidRootPart", 10)
+        return root
+    end
+
+    local function moveToObject(object)
+        if not object then
+            return false
+        end
+
+        local root = getRootPart()
+        if not root then
+            return false
+        end
+
+        local targetPart
+        if object:IsA("BasePart") then
+            targetPart = object
+        elseif object:IsA("Model") then
+            targetPart = object.PrimaryPart or object:FindFirstChildWhichIsA("BasePart", true)
+        end
+
+        if not targetPart then
+            return false
+        end
+
+        root.CFrame = targetPart.CFrame
+        return true
+    end
+
+    local screenGui
+    local function setStatus(label, message)
+        if label and label.Parent then
+            label.Text = message
+        end
+    end
+
+    local function run()
+        local playerGui = waitForChild(player, "PlayerGui", 10)
+        if not playerGui then
+            error("PlayerGui did not load.")
+        end
+
+        screenGui = Instance.new("ScreenGui")
+        screenGui.Name = "AutoTopCenterLabel"
+        screenGui.ResetOnSpawn = false
+        screenGui.Parent = playerGui
+
+        local label = Instance.new("TextLabel")
+        label.Name = "InfoLabel"
+        label.Size = UDim2.new(0, 260, 0, 40)
+        label.AnchorPoint = Vector2.new(0.5, 0)
+        label.Position = UDim2.new(0.5, 0, 0, 10)
+        label.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+        label.BackgroundTransparency = 0.1
+        label.TextColor3 = Color3.fromRGB(255, 255, 255)
+        label.TextScaled = true
+        label.Font = Enum.Font.GothamBold
+        label.Text = "Starting..."
+        label.TextXAlignment = Enum.TextXAlignment.Center
+        label.Parent = screenGui
+
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 6)
+        corner.Parent = label
+
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = Color3.fromRGB(60, 60, 60)
+        stroke.Thickness = 1
+        stroke.Parent = label
+
+        for _, floorNumber in ipairs(floorNumbers) do
+            local floorName = "floor_" .. floorNumber
+            setStatus(label, "Waiting for " .. floorName .. "...")
+
+            -- WaitForChild is correct here because floors are direct Workspace children.
+            local floor = waitForChild(workspace, floorName, FLOOR_TIMEOUT)
+            if not floor then
+                error(floorName .. " did not appear within " .. FLOOR_TIMEOUT .. " seconds.")
+            end
+
+            -- kusachki_pik is optional. If it exists, visit and activate it;
+            -- if it does not exist, skip directly to door_zamok.
+            setStatus(label, floorName .. " - checking for kusachki_pik...")
+            local cutters = waitForDescendant(floor, "kusachki_pik", OBJECT_TIMEOUT)
+
+            if cutters then
+                local cutterPrompt = waitForChild(cutters, "ProximityPrompt", OBJECT_TIMEOUT)
+
+                if moveToObject(cutters) then
+                    task.wait(0.5)
+                    if cutterPrompt and cutterPrompt:IsA("ProximityPrompt") then
+                        fireproximityprompt(cutterPrompt)
+                    else
+                        warn("[Auto Go Door 50] " .. floorName .. " has kusachki_pik but no ProximityPrompt; skipping its activation.")
                     end
                 else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
+                    warn("[Auto Go Door 50] " .. floorName .. " kusachki_pik was found but is not a usable part/model; continuing to door.")
                 end
+            else
+                setStatus(label, floorName .. " - no kusachki_pik; going to door...")
             end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_4" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
+
+            setStatus(label, floorName .. " - waiting for door_zamok...")
+            local lockDoor = waitForDescendant(floor, "door_zamok", OBJECT_TIMEOUT)
+            if not lockDoor then
+                error(floorName .. " did not contain door_zamok.")
             end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_5" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
+
+            if not moveToObject(lockDoor) then
+                error(floorName .. " door_zamok is not a usable part or model.")
             end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_6" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
+
+            setStatus(label, floorName .. " - waiting for pr...")
+            local lockPrompt = waitForDescendant(floor, "pr", OBJECT_TIMEOUT)
+            if not lockPrompt or not lockPrompt:IsA("ProximityPrompt") then
+                error(floorName .. " did not contain a ProximityPrompt named pr.")
             end
+
+            -- Preserve the original script's key-1 press before the door prompt.
+            local VirtualInputManager = game:GetService("VirtualInputManager")
+            task.wait(0.2)
+            VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
+            task.wait(0.2)
+            VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
+            task.wait(0.5)
+            fireproximityprompt(lockPrompt)
+
+            -- The next loop iteration waits for the next floor itself;
+            -- no fixed 2.5-second guess is needed.
         end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_7" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
+
+        local finalFloorName = "floor_50"
+        setStatus(label, "Waiting for " .. finalFloorName .. "...")
+        local finalFloor = waitForChild(workspace, finalFloorName, FLOOR_TIMEOUT)
+        if not finalFloor then
+            error(finalFloorName .. " did not appear within " .. FLOOR_TIMEOUT .. " seconds.")
         end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_8" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
+
+        setStatus(label, "floor_50 - waiting for door_nachalo_eventa...")
+        local eventDoor = waitForDescendant(finalFloor, "door_nachalo_eventa", OBJECT_TIMEOUT)
+        if not eventDoor then
+            error("floor_50 did not contain door_nachalo_eventa.")
         end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_9" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
+
+        if not moveToObject(eventDoor) then
+            error("door_nachalo_eventa is not a usable part or model.")
         end
+
+        setStatus(label, "Complete!")
+        task.wait(3)
     end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_12" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
+
+    local ok, err = xpcall(run, debug.traceback)
+
+    if screenGui then
+        screenGui:Destroy()
     end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_13" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
+
+    if not ok then
+        warn("[Auto Go Door 50] " .. tostring(err))
     end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_14" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_15" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_16" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_17" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_18" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_19" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_22" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_23" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_24" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_25" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_26" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_27" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_28" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_29" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_30" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_31" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_32" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_33" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_34" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_37" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_38" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_39" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_40" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_41" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_42" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_43" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_44" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_45" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_46" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_47" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_48" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_49" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_50" then
-            label.Text = v.Name
-            for _, v2 in pairs(v:GetChildren()) do
-                if v2:FindFirstChild("door_nachalo_eventa") then
-                    hrp.CFrame = v2.door_nachalo_eventa.CFrame
-                end
-            end
-        end
-    end
-    wait(3)
-    screenGui:Destroy()
 end)
 
-local AutoSection = Auto:NewSection("Run Only When At Door 50")
-
-AutoSection:NewButton("Grab All Gagun", "Grab All", function()
+Auto:AddButton("Grab All Gagun", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -2392,7 +1510,7 @@ AutoSection:NewButton("Grab All Gagun", "Grab All", function()
     print("All bankas visited, loop ended.")
 end)
 
-AutoSection:NewButton("Grab All Of Both Battery Types", "Grab All", function()
+Auto:AddButton("Grab All Of Both Battery Types", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -2465,7 +1583,7 @@ AutoSection:NewButton("Grab All Of Both Battery Types", "Grab All", function()
     print("All battery_pick objects visited, loop ended.")
 end)
 
-AutoSection:NewButton("Grab All Adrenaline", "Grab All", function()
+Auto:AddButton("Grab All Adrenaline", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -2538,7 +1656,7 @@ AutoSection:NewButton("Grab All Adrenaline", "Grab All", function()
     print("All adrenaline_pick objects visited, loop ended.")
 end)
 
-AutoSection:NewButton("Grab All Bandages", "Grab All", function()
+Auto:AddButton("Grab All Bandages", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -2611,7 +1729,7 @@ AutoSection:NewButton("Grab All Bandages", "Grab All", function()
     print("All bandage_pick objects visited, loop ended.")
 end)
 
-AutoSection:NewButton("Grab All Health Bottles", "Grab All", function()
+Auto:AddButton("Grab All Health Bottles", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -2684,7 +1802,7 @@ AutoSection:NewButton("Grab All Health Bottles", "Grab All", function()
     print("All healthbottle_pick objects visited, loop ended.")
 end)
 
-AutoSection:NewButton("Open All Sub Doors", "Open All", function()
+Auto:AddButton("Open All Sub Doors", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -2755,1437 +1873,210 @@ AutoSection:NewButton("Open All Sub Doors", "Open All", function()
     print("All door objects visited, loop ended.")
 end)
 
-local AutoSection = Auto:NewSection("Ones For Using All Batteries")
+Auto:AddLabel("Use Door 49 Method For Using Batteries")
 
-AutoSection:NewButton("Auto Go Door 49", "Fastest Method", function()
-    local VirtualInputManager = game:GetService("VirtualInputManager")
-    local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
-    local player = game.Players.LocalPlayer
-    local screenGui = Instance.new("ScreenGui")
-    screenGui.Name = "AutoTopCenterLabel"
-    screenGui.ResetOnSpawn = false
-    screenGui.Parent = player:WaitForChild("PlayerGui")
+Auto:AddButton("Auto Go Door 49", function()
+    local Players = game:GetService("Players")
+    local player = Players.LocalPlayer
+    local workspace = game:GetService("Workspace")
 
-    local label = Instance.new("TextLabel")
-    label.Name = "InfoLabel"
-    label.Size = UDim2.new(0, 260, 0, 40)
-    label.AnchorPoint = Vector2.new(0.5, 0)
-    label.Position = UDim2.new(0.5, 0, 0, 10)
-    label.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-    label.BackgroundTransparency = 0.1
-    label.TextColor3 = Color3.fromRGB(255, 255, 255)
-    label.TextScaled = true
-    label.Font = Enum.Font.GothamBold
-    label.Text = "Unknown"
-    label.TextXAlignment = Enum.TextXAlignment.Center
-    label.Parent = screenGui
+    -- These are the floor numbers present in your original script.
+    -- I kept the gaps (10, 11, 20, 21, etc.) exactly as they were.
+    local floorNumbers = {
+        3, 4, 5, 6, 7, 8, 9,
+        12, 13, 14, 15, 16, 17, 18, 19,
+        22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
+        37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49
+    }
 
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 6)
-    corner.Parent = label
+    local FLOOR_TIMEOUT = 20
+    local OBJECT_TIMEOUT = 0.1
+    local POLL_INTERVAL = 0.1
 
-    local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(60, 60, 60)
-    stroke.Thickness = 1
-    stroke.Parent = label
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_3" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
+    local function waitForChild(parent, childName, timeout)
+        if not parent then
+            return nil
+        end
+
+        local started = os.clock()
+        repeat
+            local child = parent:FindFirstChild(childName)
+            if child then
+                return child
             end
+            task.wait(POLL_INTERVAL)
+        until os.clock() - started >= timeout
+
+        return nil
+    end
+
+    -- Waits for an object anywhere below a parent, not just a direct child.
+    local function waitForDescendant(parent, objectName, timeout)
+        if not parent then
+            return nil
+        end
+
+        local started = os.clock()
+        repeat
+            local object = parent:FindFirstChild(objectName, true)
+            if object then
+                return object
+            end
+            task.wait(POLL_INTERVAL)
+        until os.clock() - started >= timeout
+
+        return nil
+    end
+
+    local function getRootPart()
+        local character = player.Character or player.CharacterAdded:Wait()
+        local root = waitForChild(character, "HumanoidRootPart", 10)
+        return root
+    end
+
+    local function moveToObject(object)
+        if not object then
+            return false
+        end
+
+        local root = getRootPart()
+        if not root then
+            return false
+        end
+
+        local targetPart
+        if object:IsA("BasePart") then
+            targetPart = object
+        elseif object:IsA("Model") then
+            targetPart = object.PrimaryPart or object:FindFirstChildWhichIsA("BasePart", true)
+        end
+
+        if not targetPart then
+            return false
+        end
+
+        root.CFrame = targetPart.CFrame
+        return true
+    end
+
+    local screenGui
+    local function setStatus(label, message)
+        if label and label.Parent then
+            label.Text = message
         end
     end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_4" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
+
+    local function run()
+        local playerGui = waitForChild(player, "PlayerGui", 10)
+        if not playerGui then
+            error("PlayerGui did not load.")
+        end
+
+        screenGui = Instance.new("ScreenGui")
+        screenGui.Name = "AutoTopCenterLabel"
+        screenGui.ResetOnSpawn = false
+        screenGui.Parent = playerGui
+
+        local label = Instance.new("TextLabel")
+        label.Name = "InfoLabel"
+        label.Size = UDim2.new(0, 260, 0, 40)
+        label.AnchorPoint = Vector2.new(0.5, 0)
+        label.Position = UDim2.new(0.5, 0, 0, 10)
+        label.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+        label.BackgroundTransparency = 0.1
+        label.TextColor3 = Color3.fromRGB(255, 255, 255)
+        label.TextScaled = true
+        label.Font = Enum.Font.GothamBold
+        label.Text = "Starting..."
+        label.TextXAlignment = Enum.TextXAlignment.Center
+        label.Parent = screenGui
+
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 6)
+        corner.Parent = label
+
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = Color3.fromRGB(60, 60, 60)
+        stroke.Thickness = 1
+        stroke.Parent = label
+
+        for _, floorNumber in ipairs(floorNumbers) do
+            local floorName = "floor_" .. floorNumber
+            setStatus(label, "Waiting for " .. floorName .. "...")
+
+            -- WaitForChild is correct here because floors are direct Workspace children.
+            local floor = waitForChild(workspace, floorName, FLOOR_TIMEOUT)
+            if not floor then
+                error(floorName .. " did not appear within " .. FLOOR_TIMEOUT .. " seconds.")
+            end
+
+            -- kusachki_pik is optional. If it exists, visit and activate it;
+            -- if it does not exist, skip directly to door_zamok.
+            setStatus(label, floorName .. " - checking for kusachki_pik...")
+            local cutters = waitForDescendant(floor, "kusachki_pik", OBJECT_TIMEOUT)
+
+            if cutters then
+                local cutterPrompt = waitForChild(cutters, "ProximityPrompt", OBJECT_TIMEOUT)
+
+                if moveToObject(cutters) then
+                    task.wait(0.5)
+                    if cutterPrompt and cutterPrompt:IsA("ProximityPrompt") then
+                        fireproximityprompt(cutterPrompt)
+                    else
+                        warn("[Auto Go Door 50] " .. floorName .. " has kusachki_pik but no ProximityPrompt; skipping its activation.")
                     end
                 else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
+                    warn("[Auto Go Door 50] " .. floorName .. " kusachki_pik was found but is not a usable part/model; continuing to door.")
                 end
+            else
+                setStatus(label, floorName .. " - no kusachki_pik; going to door...")
             end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_5" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
+
+            setStatus(label, floorName .. " - waiting for door_zamok...")
+            local lockDoor = waitForDescendant(floor, "door_zamok", OBJECT_TIMEOUT)
+            if not lockDoor then
+                error(floorName .. " did not contain door_zamok.")
             end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_6" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
+
+            if not moveToObject(lockDoor) then
+                error(floorName .. " door_zamok is not a usable part or model.")
             end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_7" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
+
+            setStatus(label, floorName .. " - waiting for pr...")
+            local lockPrompt = waitForDescendant(floor, "pr", OBJECT_TIMEOUT)
+            if not lockPrompt or not lockPrompt:IsA("ProximityPrompt") then
+                error(floorName .. " did not contain a ProximityPrompt named pr.")
             end
+
+            -- Preserve the original script's key-1 press before the door prompt.
+            local VirtualInputManager = game:GetService("VirtualInputManager")
+            task.wait(0.2)
+            VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
+            task.wait(0.2)
+            VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
+            task.wait(0.5)
+            fireproximityprompt(lockPrompt)
+
+            -- The next loop iteration waits for the next floor itself;
+            -- no fixed 2.5-second guess is needed.
         end
+
+        setStatus(label, "Complete!")
+        task.wait(3)
     end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_8" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
+
+    local ok, err = xpcall(run, debug.traceback)
+
+    if screenGui then
+        screenGui:Destroy()
     end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_9" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
+
+    if not ok then
+        warn("[Auto Go Door 49] " .. tostring(err))
     end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_12" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_13" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_14" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_15" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_16" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_17" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_18" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_19" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_22" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_23" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_24" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_25" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_26" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_27" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_28" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_29" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_30" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_31" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_32" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_33" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_34" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_37" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_38" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_39" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_40" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_41" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_42" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_43" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_44" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_45" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_46" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_47" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_48" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(2.5)
-    for _, v in pairs(game.workspace:GetChildren()) do
-        if v.Name == "floor_49" then
-            label.Text = v.Name
-            for _, check in pairs(v:GetDescendants()) do
-                if check.Name == "kusachki_pik" then
-                    hrp.CFrame = check.CFrame
-                    wait(0.5)
-                    fireproximityprompt(check.ProximityPrompt)
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                            for _, check2 in pairs(v:GetDescendants()) do
-                                if check2.Name == "pr" then
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
-                                    wait(0.2)
-                                    VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
-                                    wait(0.5)
-                                    fireproximityprompt(check2)
-                                end
-                            end
-                        end
-                    end
-                else
-                    for _, v2 in pairs(v:GetChildren()) do
-                        if v2:FindFirstChild("door_zamok") then
-                            hrp.CFrame = v2.door_zamok.CFrame
-                        end
-                    end
-                end
-            end
-        end
-    end
-    wait(3)
-    screenGui:Destroy()
 end)
 
-AutoSection:NewButton("Open All Sub Doors Door 49 Method", "Open All", function()
+Auto:AddButton("Open All Sub Doors Door 49 Method", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -4256,7 +2147,7 @@ AutoSection:NewButton("Open All Sub Doors Door 49 Method", "Open All", function(
     print("All door objects visited, loop ended.")
 end)
 
-AutoSection:NewButton("Grab All Gagun Door 49 Method", "Grab All", function()
+Auto:AddButton("Grab All Gagun Door 49 Method", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -4336,7 +2227,9 @@ AutoSection:NewButton("Grab All Gagun Door 49 Method", "Grab All", function()
     print("All bankas visited, loop ended.")
 end)
 
-AutoSection:NewButton("Grab All Of Both Battery Types Door 49 Method", "Grab All", function()
+
+
+Auto:AddButton("Grab All Of Both Battery Types Door 49 Method", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -4416,14 +2309,13 @@ AutoSection:NewButton("Grab All Of Both Battery Types Door 49 Method", "Grab All
     print("All battery_pick objects visited, loop ended.")
 end)
 
-local AutoSection = Auto:NewSection("Hold Out Battery And Make Sure Power Is Decreasing")
+Auto:AddLabel("To Use All Batteries Make Sure Power Is Decreasing And Hold Out Batteries")
 
-local maximum
-AutoSection:NewTextBox("Battery Count", "Input Total Batteries Of 1 Varient", function(text)
-   maximum = tonumber(text)
-end)
+Auto:AddSlider("Battery Count", function(s)
+    features.maximum = s
+end, {min = 1, max = 100})
 
-AutoSection:NewButton("Use All Batteries", "Use Them All", function()
+Auto:AddButton("Use All Batteries", function()
     local player = game.Players.LocalPlayer
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "AutoTopCenterLabel"
@@ -4476,7 +2368,7 @@ AutoSection:NewButton("Use All Batteries", "Use Them All", function()
             if not skip then
                 count += 1
 
-                label.Text = "Input: " .. count .. "/" .. maximum
+                label.Text = "Input: " .. count .. "/" .. features.maximum
                 hrp.CFrame = v:FindFirstChild("Cube.001").CFrame
                 task.wait(0.4)
                 for i = 1, 5 do
@@ -4489,7 +2381,7 @@ AutoSection:NewButton("Use All Batteries", "Use Them All", function()
                     end
                 end
 
-                if count >= maximum then
+                if count >= features.maximum then
                     for _, floor in ipairs(workspace:GetChildren()) do
                         if floor.Name == "floor_49" then
                             for _, obj in ipairs(floor:GetChildren()) do
@@ -4513,7 +2405,7 @@ AutoSection:NewButton("Use All Batteries", "Use Them All", function()
     print("Finished. Total teleports:" .. count)
 end)
 
-AutoSection:NewButton("Teleport To Lobby", "To Cut Chains To Enable Power", function()
+Auto:AddButton("Teleport To Lobby", function()
     for _, v in pairs(workspace:GetChildren()) do
         if v.Name == "helper" then
             game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.CFrame
@@ -4521,7 +2413,7 @@ AutoSection:NewButton("Teleport To Lobby", "To Cut Chains To Enable Power", func
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 50", "To Finish The Run", function()
+Auto:AddButton("Teleport To Floor 50", function()
     for _, v in pairs(game.workspace:GetChildren()) do
         if v.Name == "floor_50" then
             for _, v2 in pairs(v:GetChildren()) do
@@ -4533,9 +2425,9 @@ AutoSection:NewButton("Teleport To Floor 50", "To Finish The Run", function()
     end
 end)
 
-local AutoSection = Auto:NewSection("Manual Door Teleporting")
+local Manual = Window:AddTab("Manual")
 
-AutoSection:NewButton("Teleport To Floor 3", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 3", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4572,7 +2464,7 @@ AutoSection:NewButton("Teleport To Floor 3", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 4", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 4", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4609,7 +2501,7 @@ AutoSection:NewButton("Teleport To Floor 4", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 5", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 5", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4646,7 +2538,7 @@ AutoSection:NewButton("Teleport To Floor 5", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 6", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 6", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4683,7 +2575,7 @@ AutoSection:NewButton("Teleport To Floor 6", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 7", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 7", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4720,7 +2612,7 @@ AutoSection:NewButton("Teleport To Floor 7", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 8", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 8", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4757,7 +2649,7 @@ AutoSection:NewButton("Teleport To Floor 8", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 9", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 9", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4794,7 +2686,7 @@ AutoSection:NewButton("Teleport To Floor 9", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 12", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 12", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4831,7 +2723,7 @@ AutoSection:NewButton("Teleport To Floor 12", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 13", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 13", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4868,7 +2760,7 @@ AutoSection:NewButton("Teleport To Floor 13", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 14", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 14", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4905,7 +2797,7 @@ AutoSection:NewButton("Teleport To Floor 14", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 15", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 15", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4942,7 +2834,7 @@ AutoSection:NewButton("Teleport To Floor 15", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 16", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 16", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -4979,7 +2871,7 @@ AutoSection:NewButton("Teleport To Floor 16", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 17", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 17", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5016,7 +2908,7 @@ AutoSection:NewButton("Teleport To Floor 17", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 18", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 18", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5053,7 +2945,7 @@ AutoSection:NewButton("Teleport To Floor 18", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 19", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 19", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5090,7 +2982,7 @@ AutoSection:NewButton("Teleport To Floor 19", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 22", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 22", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5127,7 +3019,7 @@ AutoSection:NewButton("Teleport To Floor 22", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 23", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 23", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5164,7 +3056,7 @@ AutoSection:NewButton("Teleport To Floor 23", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 24", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 24", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5201,7 +3093,7 @@ AutoSection:NewButton("Teleport To Floor 24", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 25", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 25", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5238,7 +3130,7 @@ AutoSection:NewButton("Teleport To Floor 25", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 26", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 26", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5275,7 +3167,7 @@ AutoSection:NewButton("Teleport To Floor 26", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 27", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 27", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5312,7 +3204,7 @@ AutoSection:NewButton("Teleport To Floor 27", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 28", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 28", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5349,7 +3241,7 @@ AutoSection:NewButton("Teleport To Floor 28", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 29", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 29", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5386,7 +3278,7 @@ AutoSection:NewButton("Teleport To Floor 29", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 30", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 30", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5423,7 +3315,7 @@ AutoSection:NewButton("Teleport To Floor 30", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 31", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 31", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5460,7 +3352,7 @@ AutoSection:NewButton("Teleport To Floor 31", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 32", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 32", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5497,7 +3389,7 @@ AutoSection:NewButton("Teleport To Floor 32", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 33", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 33", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5534,7 +3426,7 @@ AutoSection:NewButton("Teleport To Floor 33", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 34", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 34", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5571,7 +3463,7 @@ AutoSection:NewButton("Teleport To Floor 34", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 37", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 37", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5608,7 +3500,7 @@ AutoSection:NewButton("Teleport To Floor 37", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 38", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 38", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5645,7 +3537,7 @@ AutoSection:NewButton("Teleport To Floor 38", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 39", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 39", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5682,7 +3574,7 @@ AutoSection:NewButton("Teleport To Floor 39", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 40", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 40", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5719,7 +3611,7 @@ AutoSection:NewButton("Teleport To Floor 40", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 41", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 41", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5756,7 +3648,7 @@ AutoSection:NewButton("Teleport To Floor 41", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 42", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 42", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5793,7 +3685,7 @@ AutoSection:NewButton("Teleport To Floor 42", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 43", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 43", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5830,7 +3722,7 @@ AutoSection:NewButton("Teleport To Floor 43", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 44", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 44", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5867,7 +3759,7 @@ AutoSection:NewButton("Teleport To Floor 44", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 45", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 45", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5904,7 +3796,7 @@ AutoSection:NewButton("Teleport To Floor 45", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 46", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 46", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5941,7 +3833,7 @@ AutoSection:NewButton("Teleport To Floor 46", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 47", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 47", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -5978,7 +3870,7 @@ AutoSection:NewButton("Teleport To Floor 47", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 48", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 48", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -6015,7 +3907,7 @@ AutoSection:NewButton("Teleport To Floor 48", "Teleport To It", function()
     end
 end)
 
-AutoSection:NewButton("Teleport To Floor 49", "Teleport To It", function()
+Manual:AddButton("Teleport To Floor 49", function()
     local VirtualInputManager = game:GetService("VirtualInputManager")
     local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart
     for _, v in pairs(game.workspace:GetChildren()) do
@@ -6051,72 +3943,3 @@ AutoSection:NewButton("Teleport To Floor 49", "Teleport To It", function()
         end
     end
 end)
-
-local Aura = Window:NewTab("Grab Aura")
-local AuraSection = Aura:NewSection("Auto Grab Things")
-
-AuraSection:NewToggle("Auto Grab Gagun", "Grab It All", function(state)
-    if state then
-        i = true
-        while wait(0.2) do
-            if i == true then
-                for _, v in pairs(workspace:GetDescendants()) do
-                    if v.Name == "banka" then
-                        local distance = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v.Position).Magnitude
-                        if distance <= 15 then
-                            local proximity = v:FindFirstChild("ProximityPrompt")
-                            fireproximityprompt(proximity)
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
-    end
-end)
-
-AuraSection:NewToggle("Auto Grab Batteries", "Grab It All", function(state)
-    if state then
-        i = true
-        while wait(0.2) do
-            if i == true then
-                for _, v in pairs(workspace:GetDescendants()) do
-                    if v.Name == "battery_pick" or v.Name == "batteryX2_pick" then
-                        local distance = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - v.Position).Magnitude
-                        if distance <= 15 then
-                            local proximity = v:FindFirstChild("ProximityPrompt")
-                            fireproximityprompt(proximity)
-                        end
-                    end
-                end
-            elseif i == false then
-                break
-            end
-        end
-    else
-        i = false
-    end
-end)
-
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-    Library:ToggleUI()
-end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
