@@ -1,5 +1,4 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 local features = {
     -- infstam
@@ -158,10 +157,11 @@ end
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "Blackout Revival", Duration = 4,})
 
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Primary Things")
+local Window = library:AddWindow("Crystalline [Blackout Revival]", ui_options)
 
-MainSection:NewToggle("Infinite Stamina", "No Need To Stop Running", function(state)
+local Main = Window:AddTab("Main")
+
+Main:AddSwitch("Infinite Stamina", function(state)
     if state then
         features.infstam = true
         while task.wait(0.05) do
@@ -176,11 +176,11 @@ MainSection:NewToggle("Infinite Stamina", "No Need To Stop Running", function(st
     end
 end)
 
-MainSection:NewSlider("Fly Speed", "Changed How Fast You Fly", 10, 1, function(s) -- 10 (MaxValue) | 1 (MinValue)
+Main:AddSlider("Fly Speed", function(s)
     speed = s
-end)
+end, {min = 1, max = 10})
 
-MainSection:NewToggle("Fly", "Fly In The Air", function(state)
+Main:AddSwitch("Fly", function(state)
     if state then
         flyon()
         local RunService = game:GetService("RunService")
@@ -197,7 +197,7 @@ MainSection:NewToggle("Fly", "Fly In The Air", function(state)
     end
 end)
 
-MainSection:NewToggle("Noclip", "Clip Through Walls", function(state)
+Main:AddSwitch("Noclip", function(state)
     if state then
         features.noclip = true
         for _, v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
@@ -225,22 +225,38 @@ MainSection:NewToggle("Noclip", "Clip Through Walls", function(state)
     end
 end)
 
-MainSection:NewSlider("Max Camera Zoom", "Change How Far You Can Zoom Out", 100, 10, function(s) -- 10 (MaxValue) | 1 (MinValue)
+Main:AddSlider("Max Camera Zoom", function(s)
     game.Players.LocalPlayer.CameraMaxZoomDistance = s
-end)
+end, {min = 10, max = 100})
 
-MainSection:NewSlider("Cash Amount", "How Much money To Drop", 5000, 1, function(s) -- 5000 (MaxValue) | 1 (MinValue)
+Main:AddLabel("")
+
+Main:AddSlider("Cash Amount", function(s)
     features.cashamount = s
-end)
+end, {min = 1, max = 5000})
 
-MainSection:NewButton("Drop Cash", "Drops Selected Cash Amount", function()
+Main:AddButton("Drop Cash", function()
     game.ReplicatedStorage.Events.Player.DropMoney:FireServer(features.cashamount)
 end)
 
-local ESP = Window:NewTab("ESP")
-local ESPSection = ESP:NewSection("See Through Walls")
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
 
-ESPSection:NewToggle("NPC ESP", "See NPC's Through Walls", function(state)
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
+end)
+
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
+end)
+
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
+
+local ESP = Window:AddTab("ESP")
+
+ESP:AddSwitch("NPC ESP", function(state)
     if state then
         features.npcesp = true
         for _, v in pairs(game.workspace:GetDescendants()) do
@@ -361,7 +377,7 @@ ESPSection:NewToggle("NPC ESP", "See NPC's Through Walls", function(state)
     end
 end)
 
-ESPSection:NewToggle("Player ESP", "See Players Through Walls", function(state)
+ESP:AddSwitch("Player ESP", function(state)
     if state then
         for _, v in pairs(game.Players:GetPlayers()) do
             table.insert(features.playerstable, v)
@@ -457,18 +473,17 @@ ESPSection:NewToggle("Player ESP", "See Players Through Walls", function(state)
     end
 end)
 
-local ESPCustom = Window:NewTab("ESP Customization")
-local ESPCustomSection = ESPCustom:NewSection("Change Settings For ESP")
+local ESPCustom = Window:AddTab("ESP Customization")
 
-ESPCustomSection:NewSlider("NPC ESP Distance", "How Close Before Enabling ESP", 500, 100, function(s) -- 500 (MaxValue) | 100 (MinValue)
+ESPCustom:AddSlider("NPC ESP Distance", function(s)
     features.npcespdistance = s
-end)
+end, {min = 100, max = 500})
 
-ESPCustomSection:NewColorPicker("NPC ESP Color", "Change Its Color", Color3.fromRGB(255,0,0), function(color)
+ESPCustom:AddColorPicker(function(color)
     features.npcespcolor = color
 end)
 
-ESPCustomSection:NewToggle("Include Name And Health ESP", "Shows Names And HP For Players And NPC's", function(state)
+ESPCustom:AddSwitch("Include Name And Health ESP", function(state)
     if state then
         features.nameesp = true
     else
@@ -476,10 +491,9 @@ ESPCustomSection:NewToggle("Include Name And Health ESP", "Shows Names And HP Fo
     end
 end)
 
-local Combat = Window:NewTab("Combat")
-local CombatSection = Combat:NewSection("Assist With Fighting")
+local Combat = Window:AddTab("Combat")
 
-CombatSection:NewToggle("Auto Melee", "Attacks All Nearby NPC's", function(state)
+Combat:AddSwitch("Auto Melee", function(state)
     if state then
         features.automelee = true
         for _, v in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
@@ -554,7 +568,7 @@ CombatSection:NewToggle("Auto Melee", "Attacks All Nearby NPC's", function(state
     end
 end)
 
-CombatSection:NewToggle("No Spread", "Pinpoint Accuracy", function(state)
+Combat:AddSwitch("No Spread", function(state)
     if state then
         local gunmod = nil
         for _,v in pairs(getnilinstances()) do
@@ -585,7 +599,7 @@ CombatSection:NewToggle("No Spread", "Pinpoint Accuracy", function(state)
     end
 end)
 
-CombatSection:NewToggle("No Recoil", "No More Screen Movement", function(state)
+Combat:AddSwitch("No Recoil", function(state)
     if state then
         local gunmod = nil
         for _,v in pairs(getnilinstances()) do
@@ -620,15 +634,19 @@ CombatSection:NewToggle("No Recoil", "No More Screen Movement", function(state)
     end
 end)
 
-CombatSection:NewSlider("Distance", "Distance Before Blocking", 30, 1, function(s) -- 30 (MaxValue) | 1 (MinValue)
+Combat:AddLabel("")
+
+Combat:AddLabel("Auto Block")
+
+Combat:AddSlider("Distance", function(s)
     features.blockdistance = s
-end)
+end, {min = 1, max = 30})
 
-CombatSection:NewSlider("Delay", "Delay Of The Block", 100, 0, function(s) -- 100 (MaxValue) | 0 (MinValue)
-    features.blockdelay = s / 100
-end)
+Combat:AddSlider("Delay", function(s)
+    features.blockdelay = s
+end, {min = 0, max = 100})
 
-CombatSection:NewToggle("Auto Block", "Blocks For You", function(state)
+Combat:AddSwitch("Auto Block", function(state)
     if state then
         for _, v in pairs(game.workspace:GetDescendants()) do
             if v and v:IsA("Configuration") then
@@ -680,10 +698,9 @@ CombatSection:NewToggle("Auto Block", "Blocks For You", function(state)
     end
 end)
 
-local Auto = Window:NewTab("Automation")
-local AutoSection = Auto:NewSection("Complete Tasks Quickly")
+local Auto = Window:AddTab("Automation")
 
-AutoSection:NewToggle("Instant Interaction", "No Need To Hold", function(state)
+Auto:AddSwitch("Instant Interaction", function(state)
     if state then
         features.insta = true
         for _, v in pairs(game.workspace:GetDescendants()) do
@@ -722,7 +739,7 @@ AutoSection:NewToggle("Instant Interaction", "No Need To Hold", function(state)
     end
 end)
 
-AutoSection:NewToggle("Auto Loot", "Grabs All Keycards And Contraband Armor", function(state)
+Auto:AddSwitch("Auto Loot", function(state)
     if state then
         features.autoloot = true
         for _, v in pairs(game.workspace:GetDescendants()) do
@@ -777,7 +794,7 @@ AutoSection:NewToggle("Auto Loot", "Grabs All Keycards And Contraband Armor", fu
     end
 end)
 
-AutoSection:NewToggle("Auto Lockpick", "Opens It Skipping The Minigame", function(state)
+Auto:AddSwitch("Auto Lockpick", function(state)
     if state then
         features.autolockpick = true
         for _, v in pairs(game.workspace:GetDescendants()) do
@@ -821,10 +838,9 @@ AutoSection:NewToggle("Auto Lockpick", "Opens It Skipping The Minigame", functio
     end
 end)
 
-local Fun = Window:NewTab("Fun")
-local FunSection = Fun:NewSection("Extra Things I Guess")
+local Fun = Window:AddTab("Fun")
 
-FunSection:NewToggle("NPC Hitbox Expander", "Expands NPC Hitboxes", function(state)
+Fun:AddSwitch("NPC Hitbox Expander", function(state)
     if state then
         features.npchitbox = true
         for _, v in pairs(game.workspace:GetDescendants()) do
@@ -882,7 +898,7 @@ FunSection:NewToggle("NPC Hitbox Expander", "Expands NPC Hitboxes", function(sta
     end
 end)
 
-FunSection:NewButton("Kit And Active Mission Detection", "For People Hunting Kits Or Tasks", function()
+Fun:AddButton("Kit And Active Mission Detection", function()
     warn("////////////////////////////////////////////////////////////////////////////////////////////////////////////")
     local Players = game:GetService("Players")
 
@@ -962,23 +978,3 @@ FunSection:NewButton("Kit And Active Mission Detection", "For People Hunting Kit
     end
     warn("////////////////////////////////////////////////////////////////////////////////////////////////////////////")
 end)
-
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
-end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
