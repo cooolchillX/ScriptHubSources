@@ -1,263 +1,38 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
+
+local safe = false
+local scrap = false
+local crate = false
+local dealer = false
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "Criminality", Duration = 4,})
 
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Common Things")
+local Window = library:AddWindow("Crystalline [Criminality]", ui_options)
 
-MainSection:NewButton("Inf Yield", "Build Apon", function()
-    loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+local Main = Window:AddTab("Main")
+
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
+
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
 end)
 
-MainSection:NewButton("Unnamed ESP", "Build Apon", function()
-    pcall(function() loadstring(game:HttpGet('https://raw.githubusercontent.com/ic3w0lf22/Unnamed-ESP/master/UnnamedESP.lua'))() end)
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
 end)
 
-MainSection:NewButton("Aimbot", "Build Apon", function()
-    local select = select
-    local pcall, getgenv, next, Vector2, math_clamp, type, mouse_move_rel = 
-        select(1, pcall, getgenv, next, Vector2.new, math.clamp, type, mousemoverel or (Input and Input.MouseMove))
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
 
-    local Players = game:GetService("Players")
-    local Camera = workspace.CurrentCamera
-    local UIS = game:GetService("UserInputService")
-    local TweenService = game:GetService("TweenService")
-    local LocalPlayer = Players.LocalPlayer
-    local runService = game:GetService("RunService")
+local ESP = Window:AddTab("ESP")
 
-    pcall(function()
-        getgenv().Aimbot.Functions:Exit()
-    end)
-
-    getgenv().Aimbot = {}
-    local Environment = getgenv().Aimbot
-
-    local RequiredDistance, Typing, Running, Animation, ServiceConnections = 2000, false, false, nil, {}
-
-
-    Environment.Settings = {
-        Enabled = true,
-        TeamCheck = false,
-        AliveCheck = true,
-        WallCheck = false,
-        Sensitivity = 0,
-        ThirdPerson = false,
-        ThirdPersonSensitivity = 3,
-        TriggerKey = "MouseButton2",
-        Toggle = false,
-        LockPart = "Head"
-    }
-
-    Environment.FOVSettings = {
-        Enabled = true,
-        Visible = true,
-        Amount = 90,
-        Color = Color3.fromRGB(255, 255, 255),
-        LockedColor = Color3.fromRGB(255, 70, 70),
-        Transparency = 0.5,
-        Sides = 60,
-        Thickness = 1,
-        Filled = false
-    }
-
-    Environment.FOVCircle = Drawing.new("Circle")
-
-
-    local function CancelLock()
-        Environment.Locked = nil
-        if Animation then Animation:Cancel() end
-        Environment.FOVCircle.Color = Environment.FOVSettings.Color
-    end
-
-    local function GetClosestPlayer()
-        if not Environment.Locked then
-            RequiredDistance = (Environment.FOVSettings.Enabled and Environment.FOVSettings.Amount or 2000)
-
-            for _, v in next, Players:GetPlayers() do
-                if v ~= LocalPlayer then
-                    if v.Character and v.Character:FindFirstChild(Environment.Settings.LockPart) and v.Character:FindFirstChildOfClass("Humanoid") then
-                        if Environment.Settings.TeamCheck and v.Team == LocalPlayer.Team then continue end
-                        if Environment.Settings.AliveCheck and v.Character:FindFirstChildOfClass("Humanoid").Health <= 0 then continue end
-                        if Environment.Settings.WallCheck and #(Camera:GetPartsObscuringTarget({v.Character[Environment.Settings.LockPart].Position}, v.Character:GetDescendants())) > 0 then continue end
-
-                        local Vector, OnScreen = Camera:WorldToViewportPoint(v.Character[Environment.Settings.LockPart].Position)
-                        local Distance = (Vector2(UIS:GetMouseLocation().X, UIS:GetMouseLocation().Y) - Vector2(Vector.X, Vector.Y)).Magnitude
-
-                        if Distance < RequiredDistance and OnScreen then
-                            RequiredDistance = Distance
-                            Environment.Locked = v
-                        end
-                    end
-                end
-            end
-        elseif (Vector2(UIS:GetMouseLocation().X, UIS:GetMouseLocation().Y) - 
-                Vector2(Camera:WorldToViewportPoint(Environment.Locked.Character[Environment.Settings.LockPart].Position).X, 
-                        Camera:WorldToViewportPoint(Environment.Locked.Character[Environment.Settings.LockPart].Position).Y)).Magnitude > RequiredDistance then
-            CancelLock()
-        end
-    end
-
-
-    ServiceConnections.TypingStartedConnection = UIS.TextBoxFocused:Connect(function()
-        Typing = true
-    end)
-
-    ServiceConnections.TypingEndedConnection = UIS.TextBoxFocusReleased:Connect(function()
-        Typing = false
-    end)
-
-
-    local function Load()
-        ServiceConnections.RenderSteppedConnection = runService.RenderStepped:Connect(function()
-            if Environment.FOVSettings.Enabled and Environment.Settings.Enabled then
-                Environment.FOVCircle.Radius = Environment.FOVSettings.Amount
-                Environment.FOVCircle.Thickness = Environment.FOVSettings.Thickness
-                Environment.FOVCircle.Filled = Environment.FOVSettings.Filled
-                Environment.FOVCircle.NumSides = Environment.FOVSettings.Sides
-                Environment.FOVCircle.Color = Environment.FOVSettings.Color
-                Environment.FOVCircle.Transparency = Environment.FOVSettings.Transparency
-                Environment.FOVCircle.Visible = Environment.FOVSettings.Visible
-                Environment.FOVCircle.Position = Vector2(UIS:GetMouseLocation().X, UIS:GetMouseLocation().Y)
-            else
-                Environment.FOVCircle.Visible = false
-            end
-
-            if Running and Environment.Settings.Enabled then
-                GetClosestPlayer()
-
-                if Environment.Locked then
-                    if Environment.Settings.ThirdPerson then
-                        Environment.Settings.ThirdPersonSensitivity = math_clamp(Environment.Settings.ThirdPersonSensitivity, 0.1, 5)
-
-                        local Vector = Camera:WorldToViewportPoint(Environment.Locked.Character[Environment.Settings.LockPart].Position)
-                        mouse_move_rel((Vector.X - UIS:GetMouseLocation().X) * Environment.Settings.ThirdPersonSensitivity, 
-                                        (Vector.Y - UIS:GetMouseLocation().Y) * Environment.Settings.ThirdPersonSensitivity)
-                    else
-                        if Environment.Settings.Sensitivity > 0 then
-                            Animation = TweenService:Create(Camera, TweenInfo.new(Environment.Settings.Sensitivity, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), 
-                                            {CFrame = CFrame.new(Camera.CFrame.Position, Environment.Locked.Character[Environment.Settings.LockPart].Position)})
-                            Animation:Play()
-                        else
-                            Camera.CFrame = CFrame.new(Camera.CFrame.Position, Environment.Locked.Character[Environment.Settings.LockPart].Position)
-                        end
-                    end
-
-                    Environment.FOVCircle.Color = Environment.FOVSettings.LockedColor
-                end
-            end
-        end)
-
-        ServiceConnections.InputBeganConnection = UIS.InputBegan:Connect(function(Input)
-            if not Typing then
-                pcall(function()
-                    if Input.KeyCode == Enum.KeyCode[Environment.Settings.TriggerKey] then
-                        if Environment.Settings.Toggle then
-                            Running = not Running
-                            if not Running then
-                                CancelLock()
-                            end
-                        else
-                            Running = true
-                        end
-                    end
-                end)
-
-                pcall(function()
-                    if Input.UserInputType == Enum.UserInputType[Environment.Settings.TriggerKey] then
-                        if Environment.Settings.Toggle then
-                            Running = not Running
-                            if not Running then
-                                CancelLock()
-                            end
-                        else
-                            Running = true
-                        end
-                    end
-                end)
-            end
-        end)
-
-        ServiceConnections.InputEndedConnection = UIS.InputEnded:Connect(function(Input)
-            if not Typing then
-                if not Environment.Settings.Toggle then
-                    pcall(function()
-                        if Input.KeyCode == Enum.KeyCode[Environment.Settings.TriggerKey] then
-                            Running = false; CancelLock()
-                        end
-                    end)
-
-                    pcall(function()
-                        if Input.UserInputType == Enum.UserInputType[Environment.Settings.TriggerKey] then
-                            Running = false; CancelLock()
-                        end
-                    end)
-                end
-            end
-        end)
-    end
-
-    Environment.Functions = {}
-
-    function Environment.Functions:Exit()
-        for _, v in next, ServiceConnections do
-            v:Disconnect()
-        end
-
-        if Environment.FOVCircle.Remove then Environment.FOVCircle:Remove() end
-
-        getgenv().Aimbot.Functions = nil
-        getgenv().Aimbot = nil
-        
-        Load = nil; GetClosestPlayer = nil; CancelLock = nil
-    end
-
-    function Environment.Functions:Restart()
-        for _, v in next, ServiceConnections do
-            v:Disconnect()
-        end
-
-        Load()
-    end
-
-    function Environment.Functions:ResetSettings()
-        Environment.Settings = {
-            Enabled = true,
-            TeamCheck = false,
-            AliveCheck = true,
-            WallCheck = false,
-            Sensitivity = 0,
-            ThirdPerson = false,
-            ThirdPersonSensitivity = 3,
-            TriggerKey = "MouseButton2",
-            Toggle = false,
-            LockPart = "Head"
-        }
-
-        Environment.FOVSettings = {
-            Enabled = true,
-            Visible = true,
-            Amount = 90,
-            Color = Color3.fromRGB(255, 255, 255),
-            LockedColor = Color3.fromRGB(255, 70, 70),
-            Transparency = 0.5,
-            Sides = 60,
-            Thickness = 1,
-            Filled = false
-        }
-    end
-
-    Load()
-end)
-
-local ESP = Window:NewTab("ESP")
-local ESPSection = ESP:NewSection("See Things Through Walls")
-
-ESPSection:NewToggle("Safe And Register ESP", "See Through Walls", function(state)
+ESP:AddSwitch("Safes And Registers", function(state)
     if state then
-        i = true
+        safe = true
         while wait(1) do
-            if not i then break end
+            if not safe then break end
 
             local containers = workspace.Map.BredMakurz
             local player = game.Players.LocalPlayer
@@ -328,7 +103,7 @@ ESPSection:NewToggle("Safe And Register ESP", "See Through Walls", function(stat
             end
         end
     else
-        i = false
+        safe = false
         local containers = workspace.Map.BredMakurz
         for _, v in pairs(containers:GetChildren()) do
             if v:FindFirstChild("ESPBillboard") then
@@ -341,11 +116,11 @@ ESPSection:NewToggle("Safe And Register ESP", "See Through Walls", function(stat
     end
 end)
 
-ESPSection:NewToggle("Scrap ESP", "See Scrap Through Walls", function(state)
+ESP:AddSwitch("Scrap", function(state)
     if state then
-        j = true
+        scrap = true
         while wait(1) do
-            if j == true then
+            if scrap == true then
                 local scraps = game:GetService("Workspace").Filter.SpawnedPiles
                 local player = game.Players.LocalPlayer
                 local char = player.Character
@@ -393,12 +168,12 @@ ESPSection:NewToggle("Scrap ESP", "See Scrap Through Walls", function(state)
                         end
                     end
                 end
-            elseif j == false then
+            elseif scrap == false then
                 break
             end
         end
     else
-        j = false
+        scrap = false
         local scraps = workspace.Filter.SpawnedPiles
         for _, v in pairs(scraps:GetChildren()) do
             if v:FindFirstChild("ESPBillboard") then
@@ -411,11 +186,11 @@ ESPSection:NewToggle("Scrap ESP", "See Scrap Through Walls", function(state)
     end
 end)
 
-ESPSection:NewToggle("Crate ESP", "See Crates Through Walls", function(state)
+ESP:AddSwitch("Crates", function(state)
     if state then
-        k = true
+        crate = true
         while wait(1) do
-            if k == true then
+            if crate == true then
                 local crates = game:GetService("Workspace").Filter.SpawnedPiles
                 local player = game.Players.LocalPlayer
                 local char = player.Character
@@ -463,7 +238,7 @@ ESPSection:NewToggle("Crate ESP", "See Crates Through Walls", function(state)
             end
         end
     else
-        k = false
+        crate = false
         local crates = workspace.Filter.SpawnedPiles
         for _, v in pairs(crates:GetChildren()) do
             if v:IsA("Model") and v.Name == "C1" then
@@ -478,11 +253,11 @@ ESPSection:NewToggle("Crate ESP", "See Crates Through Walls", function(state)
     end
 end)
 
-ESPSection:NewToggle("Dealer ESP", "See Dealers Through Walls", function(state)
+ESP:AddSwitch("Dealers", function(state)
     if state then
-        d = true
+        dealer = true
         while wait(1) do
-            if not d then break end
+            if not dealer then break end
 
             local shopz = workspace.Map.Shopz
             local player = game.Players.LocalPlayer
@@ -538,7 +313,7 @@ ESPSection:NewToggle("Dealer ESP", "See Dealers Through Walls", function(state)
             end
         end
     else
-        d = false
+        dealer = false
         for _, shop in pairs(workspace.Map.Shopz:GetChildren()) do
             for _, npcName in pairs({"DealerMan", "ArmoryMan"}) do
                 local npc = shop:FindFirstChild(npcName)
@@ -554,23 +329,3 @@ ESPSection:NewToggle("Dealer ESP", "See Dealers Through Walls", function(state)
         end
     end
 end)
-
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
-
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
-end)
-
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
