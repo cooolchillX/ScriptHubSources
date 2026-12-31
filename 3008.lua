@@ -1,5 +1,4 @@
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
-local Window = Library.CreateLib("cooolchill_X GUI", _G.WantedTheme or "DarkTheme")
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/ScriptHubSources/refs/heads/main/CrystallineApi.lua"))()
 
 local speed = 16
 local jump = 50
@@ -21,26 +20,33 @@ local selectedpoint = "Point1"
 local pointcolor = Color3.new(1, 0, 0)
 local itemnames = {}
 
-for _, v in pairs(game.ReplicatedStorage.Modules.Item._EDIBLE:GetDescendants()) do
-    if v:IsA("ModuleScript") then
-        table.insert(itemnames, v.Name)
+if game.ReplicatedStorage:FindFirstChild("Modules") then
+    if game.ReplicatedStorage.Modules:FindFirstChild("Item") then
+        for _, v in pairs(game.ReplicatedStorage.Modules.Item._EDIBLE:GetDescendants()) do
+            if v:IsA("ModuleScript") then
+                table.insert(itemnames, v.Name)
+            end
+        end
     end
 end
 
 game.StarterGui:SetCore("SendNotification", {Title = "Loaded", Text = "3008", Duration = 4,})
 
-local Main = Window:NewTab("Main")
-local MainSection = Main:NewSection("Common Things")
+local Window = library:AddWindow("Crystalline [3008]", ui_options)
 
-MainSection:NewSlider("WalkSpeed", "Move Faster", 200, 16, function(s) -- 200 (MaxValue) | 16 (MinValue)
+local Main = Window:AddTab("Main")
+
+Main:AddSlider("WalkSpeed", function(s)
+    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = s
     speed = s
-end)
+end, {min = 16, max = 200})
 
-MainSection:NewSlider("JumpPower", "Jump Higher", 200, 50, function(s) -- 200 (MaxValue) | 50 (MinValue)
+Main:AddSlider("JumpPower", function(s)
+    game.Players.LocalPlayer.Character.Humanoid.JumpPower = s
     jump = s
-end)
+end, {min = 50, max = 200})
 
-MainSection:NewToggle("Loop Walkspeed", "Loop Speed", function(state)
+Main:AddSwitch("Loop Walkspeed", function(state)
     if state then
         speedtoggle = true
         while task.wait(0.1) do
@@ -56,7 +62,7 @@ MainSection:NewToggle("Loop Walkspeed", "Loop Speed", function(state)
     end
 end)
 
-MainSection:NewToggle("Loop JumpPower", "Loop Jump Height", function(state)
+Main:AddSwitch("Loop JumpPower", function(state)
     if state then
         jumptoggle = true
         while task.wait(0.1) do
@@ -72,7 +78,7 @@ MainSection:NewToggle("Loop JumpPower", "Loop Jump Height", function(state)
     end
 end)
 
-MainSection:NewToggle("Disable Fall Damage", "Disables Damage", function(state)
+Main:AddSwitch("Disable Fall Damage", function(state)
     if state then
         falldamage = true
         if not once then
@@ -95,14 +101,13 @@ MainSection:NewToggle("Disable Fall Damage", "Disables Damage", function(state)
     end
 end)
 
-MainSection:NewButton("Disable Fall Damage (Legacy)", "Disable It For Good", function()
+Main:AddButton("Disable Fall Damage (Legacy)", function()
     game.Players.LocalPlayer.Character.FallDamage:Destroy()
 end)
 
-local ESP = Window:NewTab("ESP")
-local ESPSection = ESP:NewSection("See Stuff Through Walls")
+local ESP = Window:AddTab("ESP")
 
-ESPSection:NewToggle("Employee ESP", "See Employees Through Walls", function(state)
+ESP:AddSwitch("Employee ESP", function(state)
     if state then
         employee = true
         for _, v in pairs(game.workspace.GameObjects.Physical.Employees:GetChildren()) do
@@ -150,7 +155,7 @@ ESPSection:NewToggle("Employee ESP", "See Employees Through Walls", function(sta
     end
 end)
 
-ESPSection:NewToggle("Item ESP", "See Items Through Walls", function(state)
+ESP:AddSwitch("Item ESP", function(state)
     if state then
         item = true
         for _, v in pairs(game.workspace.GameObjects.Physical:GetDescendants()) do
@@ -220,7 +225,7 @@ ESPSection:NewToggle("Item ESP", "See Items Through Walls", function(state)
     end
 end)
 
-ESPSection:NewToggle("Player ESP", "ESP The Players", function(state)
+ESP:AddSwitch("Player ESP", function(state)
     if state then
         for _, v in pairs(game.Players:GetPlayers()) do
             table.insert(playerstable, v)
@@ -275,14 +280,19 @@ ESPSection:NewToggle("Player ESP", "ESP The Players", function(state)
     end
 end)
 
-local TP = Window:NewTab("Waypoint TP")
-local TPSection = TP:NewSection("Set A Game Waypoint Too For Better")
+local Waypoints = Window:AddTab("Waypoints")
 
-TPSection:NewDropdown("Choose A Point", "Select A Point To Set", {"Point1", "Point2", "Point3", "Point4"}, function(currentOption)
+local points = Waypoints:AddDropdown("Waypoint", function(currentOption)
     selectedpoint = currentOption
 end)
 
-TPSection:NewButton("Set Waypoint", "Tp Test", function()
+for _, v in pairs({"Point1", "Point2", "Point3", "Point4"}) do
+    points:Add(v)
+end
+
+local PointRow = Waypoints:AddHorizontalAlignment()
+
+PointRow:AddButton("Set Waypoints", function()
     local point = Instance.new("Part")
     point.Name = selectedpoint
     point.Size = Vector3.new(1, 1, 1)
@@ -309,22 +319,21 @@ TPSection:NewButton("Set Waypoint", "Tp Test", function()
     label.Parent = billboard
 end)
 
-TPSection:NewButton("TP To Waypoint", "Tp", function()
+PointRow:AddButton("TP To Waypoint", function()
     game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = game.workspace[selectedpoint].CFrame
 end)
 
-TPSection:NewButton("Delete Waypoint", "Remove", function()
+PointRow:AddButton("Delete Waypoint", function()
     game.workspace[selectedpoint]:Destroy()
 end)
 
-TPSection:NewColorPicker("Waypoint Color", "Color For Point", Color3.fromRGB(1,0,0), function(color)
+Waypoints:AddColorPicker(function(color)
     pointcolor = color
 end)
 
-local Visual = Window:NewTab("Visual")
-local VisualSection = Visual:NewSection("Clear Up Screen")
+local Visuals = Window:AddTab("Visuals")
 
-VisualSection:NewToggle("Disable Fog", "No Fog", function(state)
+Visuals:AddSwitch("Disable Fog", function(state)
     if state then
         local lighting = game:GetService("Lighting")
         lighting.FogEnd = 100000
@@ -334,7 +343,7 @@ VisualSection:NewToggle("Disable Fog", "No Fog", function(state)
     end
 end)
 
-VisualSection:NewToggle("FullBright", "Brighten The Game", function(state)
+Visuals:AddSwitch("FullBright", function(state)
     if state then
         local lighting = game:GetService("Lighting")
         local properties = {ClockTime = 14, GlobalShadows = false, Ambient = Color3.fromRGB(255, 255, 255), Brightness = 5, OutdoorAmbient = Color3.fromRGB(255, 255, 255)}
@@ -354,7 +363,7 @@ VisualSection:NewToggle("FullBright", "Brighten The Game", function(state)
     end
 end)
 
-VisualSection:NewToggle("Show Time Left", "A Free Clock", function(state)
+Visuals:AddSwitch("Show Time Left", function(state)
     if state then
         local gui = Instance.new("ScreenGui")
         gui.Name = "ShowTime"
@@ -380,22 +389,17 @@ VisualSection:NewToggle("Show Time Left", "A Free Clock", function(state)
     end
 end)
 
-local UI = Window:NewTab("UI Toggle")
-local UISection = UI:NewSection("Show/Hide")
+Main:AddLabel("")
+Main:AddLabel("Menu Based Stuff")
 
-UISection:NewKeybind("Show/Hide GUI", "Toggle UI", Enum.KeyCode.RightShift, function()
-	Library:ToggleUI()
+Main:AddButton("Return To Script Hub", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/cooolchillX/cooolchillX-HUB/main/HUB.lua"))()
 end)
 
-local colors = {
-    SchemeColor = Color3.fromRGB(0,255,255),
-    Background = Color3.fromRGB(0, 0, 0),
-    Header = Color3.fromRGB(0, 0, 0),
-    TextColor = Color3.fromRGB(255,255,255),
-    ElementColor = Color3.fromRGB(20, 20, 20)
-}
-for theme, color in pairs(colors) do
-    UISection:NewColorPicker(theme, "Change your "..theme, color, function(color3)
-        Library:ChangeColor(theme, color3)
-    end)
-end
+Main:AddButton("Close UI", function()
+    game.CoreGui.imgui:Destroy()
+end)
+
+Main:AddKeybind("UI Toggle", function()
+    game.CoreGui.imgui.Visible = not game.CoreGui.imgui.Visible
+end, {standard = Enum.KeyCode.RightShift})
